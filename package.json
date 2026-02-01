@@ -1,6 +1,6 @@
 {
-    "name": "sakai-ng",
-    "version": "17.0.0",
+    "name": "well-track-ui",
+    "version": "1.0.0",
     "license": "MIT",
     "scripts": {
         "ng": "ng",
