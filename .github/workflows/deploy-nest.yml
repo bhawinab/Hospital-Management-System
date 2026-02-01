@@ -1,0 +1,41 @@
+name: Deploy NestJS Application
+
+on:
+  workflow_dispatch: 
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16'
+
+      - name: Install dependencies
+        working-directory: ./  # Adjust if necessary
+        run: npm install
+
+      - name: Build NestJS Application
+        working-directory: ./  # Adjust if necessary
+        run: npm run build
+
+      - name: Deploy NestJS to VPS with Password
+        env:
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          SSH_PASSWORD: ${{ vars.SSH_PASSWORD }}
+        run: |
+          # Install sshpass for password-based SSH
+          sudo apt-get update && sudo apt-get install -y sshpass
+
+          # Remove old files on the server and upload new ones
+          sshpass -p "$SSH_PASSWORD" ssh -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" "rm -rf /var/www/welltrack/backend/dist"
+          sshpass -p "$SSH_PASSWORD" scp -o StrictHostKeyChecking=no -r ./dist "$SSH_USER@$SSH_HOST:/var/www/welltrack/backend"
+
+          # Restart PM2 process for the backend application
+          #sshpass -p "$SSH_PASSWORD" ssh -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" "pm2 restart backend"
