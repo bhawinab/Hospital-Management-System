@@ -1,0 +1,40 @@
+<div class="card">
+    <p-table #dt [value]="patient" [rows]="10" [paginator]="true"
+    [globalFilterFields]="['firstName','lastName', 'phoneNumber']" responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+        <tr>
+            <th pSortableColumn="firstName">First Name <p-sortIcon field="firstName"></p-sortIcon>
+            </th>
+            <th pSortableColumn="lastName">Last Name <p-sortIcon field="lastName"></p-sortIcon>
+            </th>
+            <th pSortableColumn="phoneNumber">Phone Number <p-sortIcon field="phoneNumber"></p-sortIcon>
+            </th>
+            <th pSortableColumn="dateOfBirth">Date of Birth <p-sortIcon field="dateOfBirth"></p-sortIcon></th>
+            <th pSortableColumn="gender">Gender <p-sortIcon field="gender"></p-sortIcon></th>
+            <th style="width: 5rem">Actions</th> 
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-patient>
+        <tr>
+            <td>{{ patient.firstName }}</td>
+            <td>{{ patient.lastName }}</td>
+            <td>{{ patient.phoneNumber }}</td>
+            <td>{{ patient.dateOfBirth | date: 'mediumDate' }}</td> 
+            <td>{{ patient.gender }}</td>
+            <td>
+                <div class="flex"> 
+                    <button pButton pRipple 
+                        class="p-button-text p-button-info mr-2"
+                        (click)="scheduleAppointment(patient)">Use</button>
+                </div>
+            </td>
+        </tr>
+    </ng-template>
+</p-table>
+<div>
+    <!-- <button pButton pRipple label="Create New"  class="p-button-success mr-2"
+        (click)="onSubmitCreate()"></button> -->
+    <button pButton pRipple label="Create & Schedule Appointment"  class="p-button-help"
+        (click)="onSubmitCreateSchedule()"></button>
+</div>
+</div>

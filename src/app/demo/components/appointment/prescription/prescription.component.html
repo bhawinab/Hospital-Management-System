@@ -1,0 +1,471 @@
+<div class="prescription-container card">
+  <p-tabView  [(activeIndex)]="activeIndex"  >
+    <p-tabPanel header="Overview">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-microsoft"></i>
+            <span class="font-bold white-space-nowrap m-0">
+              Overview
+            </span>
+        </div>
+    </ng-template>
+      <ng-template pTemplate="content" >
+        <app-overview [patientId]="patientId" [appointmentId]="appointmentId" *ngIf="isAppointmentLoaded"></app-overview>
+      </ng-template>
+      </p-tabPanel>
+
+      <p-tabPanel header="Medication">
+        <ng-template pTemplate="header">
+          <div class="flex align-items-center gap-2">
+              <span class="font-bold white-space-nowrap m-0">
+                Medication
+              </span>
+          </div>
+      </ng-template>
+        <form [formGroup]="prescriptionForm">
+          <div class="grid">
+            <!-- Vital Signs Cards -->
+            <div class="col-12 md:col-6">
+              <p-card>
+                <ng-template pTemplate="title">
+                  Vital Signs
+                </ng-template>
+                <div class="grid">
+                  <div class="col-6" *ngIf="appointment?.bp">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">BP:</label>
+                      <span>{{appointment.bp}}</span>
+                    </span>
+                  </div>
+                  <div class="col-6" *ngIf="appointment?.heartRate">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">Heart Rate:</label>
+                      <span>{{appointment.heartRate}}</span>
+                    </span>
+                  </div>
+                  <div class="col-6" *ngIf="appointment?.sp02">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">SPO2:</label>
+                      <span>{{appointment.sp02}}</span>
+                    </span>
+                  </div>
+                  <div class="col-6" *ngIf="appointment?.respiratoryRate">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">Respiratory Rate:</label>
+                      <span>{{appointment.respiratoryRate}}</span>
+                    </span>
+                  </div>
+                  <div class="col-6" *ngIf="appointment?.gcs">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">GCS:</label>
+                      <span>{{appointment.gcs}}</span>
+                    </span>
+                  </div>
+                </div>
+              </p-card>
+            </div>
+  
+            <!-- Patient Details Card -->
+            <div class="col-12 md:col-6">
+              <p-card>
+                <ng-template pTemplate="title">
+                  Patient Details
+                </ng-template>
+                <div class="grid">
+                  <div class="col-6" *ngIf="appointment?.weight">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">Weight:</label>
+                      <span>{{appointment.weight}}</span>
+                    </span>
+                  </div>
+                  <div class="col-6" *ngIf="appointment?.temperature">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">Temperature:</label>
+                      <span>{{appointment.temperature}}</span>
+                    </span>
+                  </div>
+                  <div class="col-6" *ngIf="appointment?.allergy">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">Allergy:</label>
+                      <span>{{appointment.allergy}}</span>
+                    </span>
+                  </div>
+                  <div class="col-6" *ngIf="appointment?.allergyDetails">
+                    <span class="flex justify-content-between">
+                      <label class="font-bold">Allergy Details:</label>
+                      <span>{{appointment.allergyDetails}}</span>
+                    </span>
+                  </div>
+                </div>
+              </p-card>
+            </div>
+
+            <!-- Diagnostic Note Section -->
+             <div class="col-12">
+               <p-card>
+                 <ng-template pTemplate="title">
+                    Diagnostic Notes
+                 </ng-template>
+                  <div class="field">
+                    <textarea pInputTextarea formControlName="diagnosis" rows="3" [autoResize]="true"
+                      placeholder="Enter diagnostic notes..." class="w-full"></textarea>
+                  </div>
+               </p-card>
+             </div>
+
+             <!-- Preasent Illness Section -->
+              <div class="col-12">
+                <p-card>
+                  <ng-template pTemplate="title">
+                    Present Illness
+                  </ng-template>
+                  <div class="field">
+                    <textarea pInputTextarea formControlName="presentMedicalHistory" rows="3" [autoResize]="true"
+                      placeholder="Enter present illness..." class="w-full"></textarea>
+                  </div>
+                </p-card>
+              </div>
+  
+            <!-- Medications Section -->
+            <div class="col-12">
+              <p-card>
+                <ng-template pTemplate="title">
+                  <div class="flex justify-content-between align-items-center">
+                    <span>Prescribed Medications</span>
+                    <button pButton type="button" label="Add Medication" icon="pi pi-plus" 
+                      class="p-button-success" (click)="addMedication()"></button>
+                  </div>
+                </ng-template>
+  
+                <p-table [value]="medications.controls" [tableStyle]="{ 'min-width': '50rem' }"
+                styleClass="p-datatable-gridlines" editMode="row" dataKey="productId">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Dosage</th>
+                        <th>Frequency</th>
+                        <th>When</th>
+                        <th>Duration (Days)</th>
+                        <th>Quantity</th>
+                        <th style="width: 8rem">Actions</th>
+                    </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-medication let-i="rowIndex" let-editing="editing">
+                    <tr [pEditableRow]="medication">
+                        <td [pEditableColumn]="medication.get('productId').value" pEditableColumnField="productId">
+                            <p-cellEditor>
+                                <ng-template pTemplate="input">
+                                    <p-autoComplete 
+                                      [formControl]="medication.get('productId')" appendTo="body" [dropdown]="true"
+                                      [suggestions]="filteredProducts" (completeMethod)="filterProducts($event)" 
+                                      [forceSelection]="true"  (onSelect)="onProductSelect($event, medication)"
+                                      field="name" placeholder="Select Product" [style]="{width: '100%'}" [required]="true">
+                                      <ng-template #itemTemplate let-product pTemplate="item">
+                                        <div>
+                                          <b>{{ product.name }}</b><br>
+                                          <span style="font-size: smaller; color: gray;">{{ product.pharmaName }}</span>,
+                                          <span style="font-size: smaller; color: gray;">{{ product.brand }}</span>
+                                        </div>
+                                      </ng-template>
+                                    </p-autoComplete>
+                                </ng-template>
+                                <ng-template pTemplate="output">
+                                    <div>
+                                      <b>{{ medication.get('productId').value?.name }}</b><br>
+                                      <span style="font-size: smaller; color: gray;">{{ medication.get('productId').value?.pharmaName }}</span>,
+                                      <span style="font-size: smaller; color: gray;">{{ medication.get('productId').value?.brand }}</span>
+                                    </div>
+                                </ng-template>
+                            </p-cellEditor>
+                        </td>
+                        <td [pEditableColumn]="medication.get('dose').value" pEditableColumnField="dose">
+                            <p-cellEditor>
+                                <ng-template pTemplate="input">
+                                    <input pInputText type="text" [formControl]="medication.get('dose')" [style]="{width: '100%'}" [required]="true" 
+                                      placeholder="Enter dosage" />
+                                </ng-template>
+                                <ng-template pTemplate="output">
+                                    {{ medication.get('dose').value }}
+                                </ng-template>
+                            </p-cellEditor>
+                        </td>
+                        <td [pEditableColumn]="medication.get('timing').value" pEditableColumnField="timing">
+                            <p-cellEditor>
+                                <ng-template pTemplate="input">
+                                    <p-multiSelect [options]="timings" [formControl]="medication.get('timing')"
+                                    (onPanelHide)="onFrequencyChange(medication)" appendTo="body"
+                                      optionValue="value" placeholder="Select Frequency" [style]="{width: '100%'}" [required]="true" display="chip">
+                                    </p-multiSelect>
+                                </ng-template>
+                                <ng-template pTemplate="output">
+                                    <span *ngFor="let time of medication.get('timing').value; let last=last">{{ time }}{{last ? '' : ', '}}</span>
+                                </ng-template>
+                            </p-cellEditor>
+                        </td>
+                        <td [pEditableColumn]="medication.get('beforeOrAfterFood').value" pEditableColumnField="beforeOrAfterFood">
+                            <p-cellEditor>
+                                <ng-template pTemplate="input">
+                                    <p-dropdown [options]="beforeOrAfterFoodOptions" [formControl]="medication.get('beforeOrAfterFood')" appendTo="body"
+                                      optionValue="value" placeholder="Select When" [style]="{width: '100%'}" [required]="true">
+                                    </p-dropdown>
+                                </ng-template>
+                                <ng-template pTemplate="output">
+                                    {{ medication.get('beforeOrAfterFood').value }}
+                                </ng-template>
+                            </p-cellEditor>
+                        </td>
+                        <td [pEditableColumn]="medication.get('days').value" pEditableColumnField="days">
+                          <p-cellEditor>
+                              <ng-template pTemplate="input">
+                                  <p-inputNumber [required]="true" [useGrouping]="false" [formControl]="medication.get('days')" (onBlur)="calculateQuantity(medication)"
+                                  [style]="{width: '100%'}" placeholder="Enter Duration">
+                                </p-inputNumber>
+                                 
+                              </ng-template>
+                              <ng-template pTemplate="output">
+                                  {{ medication.get('days').value }}
+                              </ng-template>
+                          </p-cellEditor>
+                      </td>
+                        <td [pEditableColumn]="medication.get('quantity').value" pEditableColumnField="quantity">
+                            <p-cellEditor>
+                                <ng-template pTemplate="input">
+                                    <p-inputNumber  [required]="true" [useGrouping]="false" [formControl]="medication.get('quantity')" (onBlur)="calculateDays(medication)"
+                                      [style]="{width: '100%'}" placeholder="Enter Quantity">
+                                    </p-inputNumber>
+                                </ng-template>
+                                <ng-template pTemplate="output">
+                                    {{ medication.get('quantity').value }}
+                                </ng-template>
+                            </p-cellEditor>
+                        </td>
+  
+                        <td style="text-align: center" class="flex">
+                            <button  pButton pRipple type="button" icon="pi pi-trash"
+                              class="p-button-rounded p-button-danger p-button-text" (click)="deleteMedication(i)"></button>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+              </p-card>
+            </div>
+
+            <!-- Notes Section -->
+            <div class="col-12">
+              <p-card>
+                <ng-template pTemplate="title">
+                  Notes
+                </ng-template>
+                <div class="field">
+                  <textarea pInputTextarea formControlName="notes" rows="3" [autoResize]="true"
+                    placeholder="Enter any special instructions..." class="w-full"></textarea>
+                </div>
+              </p-card>
+            </div>
+          </div>
+  
+          <!-- Action Buttons -->
+          <div class="flex justify-content-end gap-2 mt-3">
+            <button pButton pRipple type="button" label="Download Prescription" 
+              icon="pi pi-download" class="p-button-info"
+              (click)="printPrescription(appointment)"></button>
+            <button pButton pRipple type="submit" label="Save Prescription" 
+              icon="pi pi-check" class="p-button-success"
+              (click)="onSubmit()"></button>
+          </div>
+        </form>
+      </p-tabPanel>
+
+    <p-tabPanel header="Vitals">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2">
+            
+            <span class="font-bold white-space-nowrap m-0">
+              Vitals
+            </span>
+        </div>
+    </ng-template>
+      <p-card header="Patient Vitals" styleClass="mb-4">
+        <form [formGroup]="appointmentForm" (ngSubmit)="saveInfo()" class="grid">
+          <!-- Basic Information -->
+          <div class="col-12">
+            <p-fieldset legend="Basic Information" [toggleable]="true">
+              <div class="grid formgrid p-fluid">
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="weight">Weight (kg)*</label>
+                  <p-inputNumber id="weight" formControlName="weight" 
+                    [showButtons]="true" [min]="0" [max]="500"
+                    styleClass="w-full">
+                  </p-inputNumber>
+                  <small class="p-error" *ngIf="appointmentForm.get('weight')?.invalid && appointmentForm.get('weight')?.touched">
+                    Weight is required
+                  </small>
+                </div>
+  
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="mlc">MLC No.</label>
+                  <input id="mlc" pInputText formControlName="mlc" styleClass="w-full"/>
+                </div>
+  
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="broughtBy">Brought By*</label>
+                  <input pInputText id="broughtBy" formControlName="broughtBy" styleClass="w-full"/>
+                  <small class="p-error" *ngIf="appointmentForm.get('broughtBy')?.invalid && appointmentForm.get('broughtBy')?.touched">
+                    This field is required
+                  </small>
+                </div>
+              </div>
+            </p-fieldset>
+          </div>
+  
+          <div class="col-12">
+            <p-fieldset legend="Patient Status" [toggleable]="true">
+              <div class="grid formgrid p-fluid">
+                <div class="field col-12 md:col-6">
+                  <label htmlFor="initialResponse">Initial Response*</label>
+                  <p-dropdown id="initialResponse" formControlName="initialResponse"
+                    [options]="responseOptions" optionLabel="label" optionValue="value"
+                    placeholder="Select Response" styleClass="w-full">
+                  </p-dropdown>
+                  <small class="p-error" *ngIf="appointmentForm.get('initialResponse')?.invalid && appointmentForm.get('initialResponse')?.touched">
+                    Initial response is required
+                  </small>
+                </div>
+  
+                <div class="field col-12 md:col-6">
+                  <label htmlFor="triage">Triage Level*</label>
+                  <p-selectButton id="triage" [options]="triageOptions" formControlName="triage"
+                    optionLabel="label" optionValue="value" styleClass="w-full">
+                  </p-selectButton>
+                </div>
+              </div>
+            </p-fieldset>
+          </div>
+          <div class="col-12">
+            <p-fieldset legend="Vital Signs" [toggleable]="true">
+              <div class="grid formgrid p-fluid">
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="gcs">GCS Score*</label>
+                  <input id="gcs" formControlName="gcs" pInputText/>
+                </div>
+  
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="bp">Blood Pressure*</label>
+                  <div class="p-inputgroup">
+                    <input pInputText id="bp" formControlName="bp" placeholder="120/80"/>
+                    <span class="p-inputgroup-addon">mmHg</span>
+                  </div>
+                </div>
+  
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="heartRate">Heart Rate*</label>
+                  <div class="p-inputgroup">
+                    <input id="heartRate" formControlName="heartRate" pInputText/>
+                    <span class="p-inputgroup-addon">bpm</span>
+                  </div>
+                </div>
+  
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="sp02">SpO2*</label>
+                  <div class="p-inputgroup">
+                    <input id="sp02" formControlName="sp02" pInputText/>
+                    <span class="p-inputgroup-addon">%</span>
+                  </div>
+                </div>
+  
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="respiratoryRate">Respiratory Rate*</label>
+                  <div class="p-inputgroup">
+                    <input id="respiratoryRate" formControlName="respiratoryRate" pInputText/>
+                    <span class="p-inputgroup-addon">/min</span>
+                  </div>
+                </div>
+  
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="temperature">Temperature*</label>
+                  <div class="p-inputgroup">
+                    <input id="temperature" formControlName="temperature" pInputText />
+                    <span class="p-inputgroup-addon">°C</span>
+                  </div>
+                </div>
+  
+                <div class="field col-12 md:col-4">
+                  <label htmlFor="grbs">Blood Sugar (GRBS)</label>
+                  <div class="p-inputgroup">
+                    <input id="grbs" formControlName="grbs" pInputText  />
+                    <span class="p-inputgroup-addon">mg/dL</span>
+                  </div>
+                </div>
+              </div>
+            </p-fieldset>
+          </div>
+  
+          <!-- Allergies -->
+          <div class="col-12">
+            <p-fieldset legend="Allergies" [toggleable]="true">
+              <div class="grid formgrid p-fluid">
+                <div class="field col-12 md:col-6">
+                  <label htmlFor="allergy">Allergy Type</label>
+                  <p-dropdown id="allergy" formControlName="allergy"
+                    [options]="allergyOptions" optionLabel="label" optionValue="value"
+                    placeholder="Select Allergies" styleClass="w-full">
+                  </p-dropdown>
+                </div>
+  
+                <div class="field col-12">
+                  <label htmlFor="allergyDetails">Allergy Details</label>
+                  <textarea id="allergyDetails" formControlName="allergyDetails" 
+                    rows="5" styleClass="w-full"
+                    cols="30" 
+                    pInputTextarea 
+                    autoResize="true">
+                </textarea>
+                </div>
+              </div>
+            </p-fieldset>
+          </div>
+  
+          <!-- Form Actions -->
+          <div class="col-12 flex justify-content-end gap-2">
+            <p-button label="Reset" icon="pi pi-refresh" 
+              (onClick)="resetForm()" 
+              styleClass="p-button-secondary">
+            </p-button>
+            <p-button label="Save" icon="pi pi-save" 
+              type="submit" 
+              [disabled]="!appointmentForm.valid || !appointmentForm.dirty">
+            </p-button>
+          </div>
+        </form>
+      </p-card>
+    </p-tabPanel>
+
+    <p-tabPanel header="Treatment History">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2">
+            
+            <span class="font-bold white-space-nowrap m-0">
+              Treatment History
+            </span>
+        </div>
+    </ng-template>
+    <ng-template pTemplate="content" >
+      <app-patient-treatement-history [PatientId]="patientId" ></app-patient-treatement-history>
+    </ng-template>
+    </p-tabPanel>
+
+    <p-tabPanel header="Charges">
+      <ng-template pTemplate="header">
+        <div class="flex align-items-center gap-2">
+            <span class="font-bold white-space-nowrap m-0">
+              Charges
+            </span>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="content">
+        <app-patient-charge-list [appointmentId]="appointmentId" [patientId]="patientId" ></app-patient-charge-list>
+      </ng-template>
+    </p-tabPanel>
+  </p-tabView>
+</div>

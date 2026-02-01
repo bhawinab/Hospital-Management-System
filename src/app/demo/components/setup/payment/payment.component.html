@@ -1,0 +1,49 @@
+<div class="card">
+  <h3 class="mb-3">Configure UPI Payment</h3>
+
+  <form [formGroup]="paymentForm" (ngSubmit)="submitPayment()" class="p-fluid">
+    <div class="field">
+      <label for="upiId">UPI ID</label>
+      <input 
+        pInputText 
+        id="upiId" 
+        formControlName="upiId" 
+        placeholder="Enter UPI ID (e.g., example@upi)" 
+        class="w-full"
+      />
+      <small class="p-error" *ngIf="paymentForm.get('upiId')?.invalid && paymentForm.get('upiId')?.touched">
+        Valid UPI ID is required
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="payeeName">Payee Name</label>
+      <input 
+        pInputText 
+        id="payeeName" 
+        formControlName="payeeName" 
+        placeholder="Enter payee name" 
+        class="w-full"
+      />
+      <small class="p-error" *ngIf="paymentForm.get('payeeName')?.invalid && paymentForm.get('payeeName')?.touched">
+        Payee name is required
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="currency">Currency</label>
+      <input 
+        pInputText 
+        id="currency" 
+        formControlName="currency" 
+        disabled 
+        class="w-full"
+      />
+    </div>
+
+    <div class="flex justify-content-end gap-2 mt-3">
+      <button pButton type="button" label="Reset" class="p-button-outlined p-button-secondary" (click)="resetForm()"></button>
+      <button pButton type="submit" label="Save Payment" class="p-button-primary" [disabled]="paymentForm.invalid"></button>
+    </div>
+  </form>
+</div>

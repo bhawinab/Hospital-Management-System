@@ -1,0 +1,112 @@
+/* profile.component.scss */
+:host ::ng-deep {
+  .p-card {
+    margin-bottom: 2rem;
+  }
+
+  .profile-image-container {
+    padding: 1rem;
+    
+    img {
+      border: 2px solid #ddd;
+      padding: 0.5rem;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+
+      &:hover {
+        transform: scale(1.02);
+      }
+    }
+  }
+
+  .p-inputtext,
+  .p-dropdown,
+  .p-inputnumber,
+  .p-inputmask {
+    width: 100%;
+  }
+
+  .field {
+    margin-bottom: 1.5rem;
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #444;
+    }
+
+    .info-text {
+      font-size: 1rem;
+      color: #333;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #eee;
+      min-height: 2.5rem;
+    }
+
+    small.p-error {
+      margin-top: 0.25rem;
+    }
+  }
+
+  .p-panel {
+    .p-panel-header {
+      padding: 1rem;
+      font-weight: 600;
+      background: #f8f9fa;
+    }
+
+    .p-panel-content {
+      padding: 1.25rem;
+    }
+  }
+
+  .bio-text {
+    line-height: 1.6;
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .p-fileupload-choose {
+    width: 100%;
+  }
+
+  .p-progressspinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  // Required field indicator
+  label.required:after {
+    content: "*";
+    color: #e24c4c;
+    margin-left: 4px;
+  }
+
+  // Remove asterisk from non-required fields
+  label[for="specialization"]:after,
+  label[for="bio"]:after {
+    content: none;
+  }
+
+  // Transitions for mode switching
+  .field, .p-panel {
+    transition: all 0.3s ease;
+  }
+
+  // Responsive adjustments
+  @media screen and (max-width: 768px) {
+    .p-card {
+      .p-card-content {
+        padding: 1rem;
+      }
+    }
+    
+    .field {
+      margin-bottom: 1rem;
+    }
+  }
+}

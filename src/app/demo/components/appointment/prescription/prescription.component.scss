@@ -1,0 +1,64 @@
+.prescription-container {
+  .card {
+    padding: 2rem;
+  }
+
+  .p-toolbar {
+    margin-bottom: 1rem;
+  }
+
+  .p-tabview {
+    .p-tabview-panels {
+      padding: 1rem;
+    }
+  }
+
+  .add-medication-section {
+    margin-bottom: 1rem;
+  }
+
+  .p-datatable {
+    margin-top: 1rem;
+  }
+
+  .patient-info {
+    .info-item {
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  .document-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    .document-item {
+      position: relative;
+      display: inline-block;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      overflow: hidden;
+      padding: 0.5rem;
+      width: 150px;
+
+      img.uploaded-image, embed.uploaded-pdf {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .document-actions {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        display: flex;
+        gap: 0.5rem;
+
+        button {
+          width: 32px;
+          height: 32px;
+        }
+      }
+    }
+  }
+}

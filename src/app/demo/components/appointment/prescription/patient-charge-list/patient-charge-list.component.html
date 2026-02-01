@@ -1,0 +1,108 @@
+
+<div class="flex justify-content-end mb-3 gap-3">
+    <button pButton label="Add Charge" icon="pi pi-plus" (click)="showAddChargeDialog()"></button>
+    <button pButton label="Print" icon="pi pi-print" class="p-button-success" (click)="printCharge()"></button>
+  </div>
+  
+  <p-table [value]="charges" [paginator]="true" [rows]="10" responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Charge</th>
+        <th>Quantity</th>
+        <th>Amount</th>
+        <th>Discount</th>
+        <th>Total</th>
+        <th>Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-charge>
+      <tr>
+        <td>{{ charge.charge.name }}</td>
+        <td>{{ charge.quantity }}</td>
+        <td>{{ charge.amount }}</td>
+        <td>{{ charge.discount }}</td>
+        <td>{{ charge.totalAmount }}</td>
+        <td>
+          <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" (click)="deleteCharge(charge.id)"></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+<p-dialog [(visible)]="displayAddChargeDialog" header="Add Charge" [modal]="true" [closable]="false" [style]="{width: '550px'}">
+    <form [formGroup]="chargeForm" (ngSubmit)="addCharge()">
+      <div class="p-fluid">
+        
+
+        <div class="field">
+          <label for="chargeId">Charge</label>
+          <p-dropdown [options]="chargeOptions" formControlName="chargeId" optionLabel="label" placeholder="Select Charge"  
+                      (onChange)="onChargeSelected($event)"></p-dropdown>
+        </div>
+
+        <div class="grid formgrid">
+          <div class="col-6">
+            <div class="field">
+              <label for="category">Category</label>
+              <input pInputText formControlName="category" >
+              
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="field">
+              <label for="unitType">Unit Type</label>
+              <input pInputText formControlName="unitType" >
+            </div>
+          </div>
+        </div>
+
+        <div class="grid formgrid">
+          <div class="col-6">
+            <div class="field">
+              <label for="standardCharge">Standard Charge</label>
+              <input pInputText formControlName="standardCharge" >
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="field">
+              <label for="quantity">Quantity</label>
+              <p-inputNumber formControlName="quantity"  (onInput)="onQuantityChange()" placeholder="Enter quantity"></p-inputNumber>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid formgrid">
+          <div class="col-6">
+            <div class="field">
+              <label for="amount">Amount</label>
+              <p-inputNumber  formControlName="amount" (onInput)="onQuantityChange()"></p-inputNumber>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="field">
+              <label for="totalAmount">Total Amount</label>
+              <input pInputText formControlName="totalAmount" >
+            </div>
+          </div>
+        </div>
+
+        <!-- Discount Field -->
+        <div class="field">
+          <label for="discount">Discount</label>
+          <p-inputNumber formControlName="discount" mode="currency" currency="INR" (onInput)="onDiscountChange()" placeholder="Enter discount"></p-inputNumber>
+        </div>
+
+        <!-- Description Field -->
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea pInputTextarea formControlName="description" placeholder="Enter description"></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="p-dialog-footer flex justify-content-between mt-3">
+          <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="closeAddChargeDialog()"></button>
+          <button pButton type="submit" label="Add Charge" [disabled]="chargeForm.invalid"></button>
+        </div>
+      </div>
+    </form>
+</p-dialog>

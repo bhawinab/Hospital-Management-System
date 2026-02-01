@@ -1,0 +1,137 @@
+<div class="card">
+  <h2>Stock Management</h2>
+
+  <div *ngIf="product" class="p-mb-4">
+    <p-panel header="Product Details">
+      <div class="p-grid">
+        <div class="p-col-4"><strong>Name:</strong> {{product.name}}</div>
+        <div class="p-col-4"><strong>Brand:</strong> {{product.brand}}</div>
+        <div class="p-col-4"><strong>Pharma Name:</strong> {{product.pharmaName}}</div>
+      </div>
+    </p-panel>
+  </div>
+
+  <p-tabView>
+    <p-tabPanel header="Good Stock">
+      <div class="flex justify-content-end mb-2">
+        <p-button label="Add Batch" icon="pi pi-plus" (onClick)="openBatchDialog()"></p-button>
+      </div>
+      <p-table [value]="goodStock" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+               currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+               [rowsPerPageOptions]="[10,25,50]" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="batchNumber">Batch Number <p-sortIcon field="batchNumber"></p-sortIcon></th>
+            <th pSortableColumn="expiryDate">Expiry Date <p-sortIcon field="expiryDate"></p-sortIcon></th>
+            <th pSortableColumn="quantity">Quantity <p-sortIcon field="quantity"></p-sortIcon></th>
+            <th pSortableColumn="mrp">MRP <p-sortIcon field="mrp"></p-sortIcon></th>
+            <th pSortableColumn="purchasePrice">Purchase Price <p-sortIcon field="purchasePrice"></p-sortIcon></th>
+            <th pSortableColumn="marginPrice">Margin Price <p-sortIcon field="marginPrice"></p-sortIcon></th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-batch>
+          <tr>
+            <td>{{batch.batchNumber}}</td>
+            <td>{{batch.expiryDate | date:'mediumDate'}}</td>
+            <td>{{batch.quantity}}</td>
+            <td>{{batch.mrp | currency:'INR':'symbol':'1.2-2'}}</td>
+            <td>{{batch.purchasePrice | currency:'INR':'symbol':'1.2-2'}}</td>
+            <td>{{batch.marginPrice | currency:'INR':'symbol':'1.2-2'}}</td>
+            <td>
+              <p-button icon="pi pi-pencil" (onClick)="openBatchDialog(batch)" styleClass="p-button-rounded p-button-text p-button-success p-mr-2"></p-button>
+              <p-button icon="pi pi-trash" (onClick)="deleteBatch(batch.id)" styleClass="p-button-rounded p-button-text p-button-danger"></p-button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="text-center">No good stock available.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabPanel>
+
+    <p-tabPanel header="Bad Stock">
+      <p-table [value]="badStock" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+               currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+               [rowsPerPageOptions]="[10,25,50]" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="batchNumber">Batch Number <p-sortIcon field="batchNumber"></p-sortIcon></th>
+            <th pSortableColumn="expiryDate">Expiry Date <p-sortIcon field="expiryDate"></p-sortIcon></th>
+            <th pSortableColumn="quantity">Quantity <p-sortIcon field="quantity"></p-sortIcon></th>
+            <th pSortableColumn="mrp">MRP <p-sortIcon field="mrp"></p-sortIcon></th>
+            <th pSortableColumn="purchasePrice">Purchase Price <p-sortIcon field="purchasePrice"></p-sortIcon></th>
+            <th pSortableColumn="marginPrice">Margin Price <p-sortIcon field="marginPrice"></p-sortIcon></th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-batch>
+          <tr>
+            <td>{{batch.batchNumber}}</td>
+            <td>{{batch.expiryDate | date:'mediumDate'}}</td>
+            <td>{{batch.quantity}}</td>
+            <td>{{batch.mrp | currency:'INR':'symbol':'1.2-2'}}</td>
+            <td>{{batch.purchasePrice | currency:'INR':'symbol':'1.2-2'}}</td>
+            <td>{{batch.marginPrice | currency:'INR':'symbol':'1.2-2'}}</td>
+            <td>
+              <p-tag [value]="batch.isExpired ? 'Expired' : 'Not Available'" [severity]="batch.isExpired ? 'danger' : 'warning'"></p-tag>
+            </td>
+            <td>
+              <p-button icon="pi pi-trash" (onClick)="deleteBatch(batch.id)" styleClass="p-button-rounded p-button-text p-button-danger"></p-button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="8" class="text-center">No bad stock available.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabPanel>
+  </p-tabView>
+</div>
+
+<p-dialog [(visible)]="displayBatchDialog" [style]="{width: '50vw'}" [modal]="true" styleClass="p-fluid" [header]="editingBatch ? 'Update Batch' : 'Add Batch'">
+  <ng-template pTemplate="content">
+    <form [formGroup]="batchForm" class="p-fluid">
+      <div class="p-field">
+        <label for="batchNumber">Batch Number</label>
+        <input id="batchNumber" type="text" pInputText formControlName="batchNumber">
+        <small *ngIf="batchForm.get('batchNumber')?.hasError('required') && batchForm.get('batchNumber')?.touched" class="p-error">Batch number is required</small>
+      </div>
+      <div class="p-field">
+        <label for="expiryDate">Expiry Date</label>
+        <p-calendar id="expiryDate" formControlName="expiryDate" dateFormat="dd/mm/yy" [showIcon]="true"></p-calendar>
+        <small *ngIf="batchForm.get('expiryDate')?.hasError('required') && batchForm.get('expiryDate')?.touched" class="p-error">Expiry date is required</small>
+      </div>
+      <div class="p-field">
+        <label for="quantity">Quantity</label>
+        <p-inputNumber id="quantity" formControlName="quantity" [showButtons]="true" buttonLayout="horizontal" spinnerMode="horizontal" 
+            decrementButtonClass="p-button-danger" incrementButtonClass="p-button-success" incrementButtonIcon="pi pi-plus" decrementButtonIcon="pi pi-minus">
+        </p-inputNumber>
+        <small *ngIf="batchForm.get('quantity')?.hasError('required') && batchForm.get('quantity')?.touched" class="p-error">Quantity is required</small>
+      </div>
+      <div class="p-field">
+        <label for="mrp">MRP</label>
+        <p-inputNumber id="mrp" formControlName="mrp" mode="currency" currency="INR" locale="en-IN" (onInput)="calculateMargin()"></p-inputNumber>
+        <small *ngIf="batchForm.get('mrp')?.hasError('required') && batchForm.get('mrp')?.touched" class="p-error">MRP is required</small>
+      </div>
+      <div class="p-field">
+        <label for="purchasePrice">Purchase Price</label>
+        <p-inputNumber id="purchasePrice" formControlName="purchasePrice" mode="currency" currency="INR" locale="en-IN" (onInput)="calculateMargin()"></p-inputNumber>
+        <small *ngIf="batchForm.get('purchasePrice')?.hasError('required') && batchForm.get('purchasePrice')?.touched" class="p-error">Purchase price is required</small>
+      </div>
+      <div class="p-field">
+        <label for="marginPrice">Margin</label>
+        <p-inputNumber id="marginPrice" formControlName="marginPrice" mode="currency" currency="INR" locale="en-IN" [readonly]="true"></p-inputNumber>
+      </div>
+    </form>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <button pButton pRipple label="Cancel" icon="pi pi-times" class="p-button-text" (click)="closeBatchDialog()"></button>
+    <button pButton pRipple label="Save" icon="pi pi-check" class="p-button-text" (click)="saveBatch()"></button>
+  </ng-template>
+</p-dialog>

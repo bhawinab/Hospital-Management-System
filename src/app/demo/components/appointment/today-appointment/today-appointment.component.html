@@ -1,0 +1,84 @@
+<div class="grid">
+    <div class="col-12 md:col-6">
+      <div class="card" *ngIf="nextAppointment">
+        <div class="text-center">
+          <h3>Next Appointment</h3>
+          <div class="text-3xl font-bold mb-3">{{ nextAppointment.patient.firstName }} {{ nextAppointment.patient.lastName }}</div>
+          <div class="mb-3">{{ nextAppointment.appointmentDate | date: 'shortTime' }} <p-tag class="pl-3" [value]="nextAppointment.type" severity="info"></p-tag> </div>
+          
+          
+          <!-- <span *ngIf="nextAppointment.durationMinutes">Duration: {{ nextAppointment.durationMinutes }} minutes</span> -->
+        </div>
+        
+        <div class="mt-4">
+          <button pButton label="Start Consultation"  
+                  class="p-button-success w-full" (click)="startConsultation(nextAppointment.id)"></button>
+        </div>
+        <div class="mt-4 p-3 bg-blue-50 border-round" *ngIf="nextAppointment.notes">
+            <h4 class="font-bold">Patient Notes:</h4>
+            <p>{{ nextAppointment.notes }}</p> 
+        </div>
+        <div class="grid mt-4">
+            <!-- <div class="col-6">
+              <div class="card p-2 cursor-pointer flex align-items-center justify-content-center hover:surface-100" 
+                   (click)="goToPreviousAppointment()">
+                <i class="pi pi-arrow-left mr-2"></i> Previous
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card p-2 cursor-pointer flex align-items-center justify-content-center hover:surface-100" 
+                   (click)="goToNextAppointment()">
+                Next <i class="pi pi-arrow-right ml-2"></i>
+              </div>
+            </div> -->
+            <div class="col-12">
+              <div class="card p-2 cursor-pointer flex align-items-center justify-content-center hover:surface-100" 
+                   (click)="cancelAppointment(nextAppointment.id)">
+                <i class="pi pi-times mr-2"></i> Cancel
+              </div>
+            </div>
+          </div>
+      </div>
+    </div>
+    
+    <div class="col-12 md:col-6">
+      <div class="card">
+        <h3>Today's Appointments</h3>
+        <p-table [value]="todaysAppointments" [paginator]="true" [rows]="5" responsiveLayout="scroll"
+        selectionMode="single" 
+        [(selection)]="nextAppointment" dataKey="id" 
+          [globalFilterFields]="['patient.firstName', 'patient.lastName', 'status']">
+          <ng-template pTemplate="header">
+            <tr>
+              <th pSortableColumn="appointmentDate">Time <p-sortIcon field="appointmentDate"></p-sortIcon>
+              </th>
+              <th pSortableColumn="patient.lastName">Patient <p-sortIcon field="patient.lastName"></p-sortIcon>
+              </th>
+              <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
+              <th>Actions</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-appointment>
+            <tr>
+              <td>{{ appointment.appointmentDate | date: 'shortTime' }}</td> 
+              <td>{{ appointment.patient.firstName }} {{ appointment.patient.lastName }}</td>
+              <td>
+                <p-tag [value]="appointment.status"
+                  [severity]="appointment.status === 'Pending' ? 'warning' : (appointment.status === 'Completed' ? 'success' : 'danger')">
+                </p-tag>
+              </td>
+              <td>
+                <div class="flex">
+                  <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-text p-button-info mr-2"
+                    (click)="viewAppointment(appointment.id)"></button>
+                  <button pButton pRipple icon="pi pi-pencil"
+                    class="p-button-rounded p-button-text p-button-warning mr-2"
+                    [routerLink]="['/appointments', appointment.id, 'edit']"></button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,158 @@
+<div class="grid">
+    <div class="col-12 lg:col-6 xl:col-3">
+        <div class="card mb-0">
+            <div class="flex justify-content-between mb-3">
+                <div>
+                    <span class="block text-500 font-medium mb-3">Appointments Today</span>
+                    <div class="text-900 font-medium text-xl">{{appointmentsToday}}</div> 
+                </div>
+                <div class="flex align-items-center justify-content-center bg-blue-100 border-round"
+                    [ngStyle]="{width: '2.5rem', height: '2.5rem'}">
+                    <i class="pi pi-calendar text-blue-500 text-xl"></i>
+                </div>
+            </div>
+            <span class="text-green-500 font-medium">{{newAppointments}} new </span>
+            <span class="text-500">since last hour</span>
+        </div>
+    </div>
+    <div class="col-12 lg:col-6 xl:col-3">
+        <div class="card mb-0">
+            <div class="flex justify-content-between mb-3">
+                <div>
+                    <span class="block text-500 font-medium mb-3">Patients</span>
+                    <div class="text-900 font-medium text-xl">{{patients}}</div> 
+                </div>
+                <div class="flex align-items-center justify-content-center bg-orange-100 border-round"
+                    [ngStyle]="{width: '2.5rem', height: '2.5rem'}">
+                    <i class="pi pi-users text-orange-500 text-xl"></i>
+                </div>
+            </div>
+            <span class="text-green-500 font-medium">{{newPatients}} </span>
+            <span class="text-500">newly registered</span>
+        </div>
+    </div>
+    <div class="col-12 lg:col-6 xl:col-3">
+        <div class="card mb-0">
+            <div class="flex justify-content-between mb-3">
+                <div>
+                    <span class="block text-500 font-medium mb-3">Medications In Stock</span>
+                    <div class="text-900 font-medium text-xl">{{medicationsInStock}}</div> 
+                </div>
+                <div class="flex align-items-center justify-content-center bg-cyan-100 border-round"
+                    [ngStyle]="{width: '2.5rem', height: '2.5rem'}">
+                    <i class="pi pi-box text-cyan-500 text-xl"></i> 
+                </div>
+            </div>
+            <span class="text-green-500 font-medium">{{lowStockCount}}  </span>
+            <span class="text-500">low stock</span>
+        </div>
+    </div>
+    <div class="col-12 lg:col-6 xl:col-3">
+        <div class="card mb-0">
+            <div class="flex justify-content-between mb-3">
+                <div>
+                    <span class="block text-500 font-medium mb-3">Total Revenue (Today)</span>
+                    <div class="text-900 font-medium text-xl">{{totalRevenue| currency : 'INR'}}</div> 
+                </div>
+                <div class="flex align-items-center justify-content-center bg-purple-100 border-round"
+                    [ngStyle]="{width: '2.5rem', height: '2.5rem'}">
+                    <i class="pi pi-indian-rupee text-purple-500 text-xl"></i> 
+                </div>
+            </div>
+            <span class="text-green-500 font-medium">{{revenueIncrease}}% </span>
+            <span class="text-500">increase</span>
+        </div>
+    </div>
+
+    <div class="col-12 xl:col-6">
+        <div class="card">
+            <h5>Upcoming Appointments</h5>
+            <p-table [value]="appointments" [paginator]="true" [rows]="5" responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th pSortableColumn="patient.lastName">Patient <p-sortIcon field="patient.lastName"></p-sortIcon></th>
+                        <th pSortableColumn="appointmentDate">Date & Time <p-sortIcon field="appointmentDate"></p-sortIcon>
+                        </th>
+                        <th>Status</th> 
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-appointment>
+                    <tr>
+                        <td>{{appointment.patient.firstName}} {{appointment.patient.lastName}}</td>
+                        <td>{{appointment.appointmentDate | date:'medium'}}</td> 
+                        <td>
+                            <p-tag [value]="appointment.status" [severity]="appointment.status === 'Pending' ? 'warning' : 'success'"></p-tag> 
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+        <div class="card">
+            <div class="flex align-items-center justify-content-between mb-4">
+                <h5>Low Stock Alerts</h5>
+                <div>
+                    <button pButton type="button" icon="pi pi-ellipsis-v"
+                        class="p-button-rounded p-button-text p-button-plain" (click)="menu.toggle($event)"></button>
+                    <p-menu #menu [popup]="true" [model]="items"></p-menu> 
+                </div>
+            </div>
+
+            <ul class="p-0 mx-0 mt-0 mb-4 list-none">
+                <li class="flex align-items-center py-2 border-bottom-1 surface-border" 
+                    *ngFor="let alert of lowStockAlerts">
+                    <div class="w-3rem h-3rem flex align-items-center justify-content-center bg-orange-100 border-circle mr-3 flex-shrink-0">
+                        <i class="pi pi-exclamation-triangle text-xl text-orange-500"></i>
+                    </div>
+                    <span class="text-900 line-height-3">{{alert.productName}} 
+                        <span class="text-700">is low in stock ({{alert.quantity}} remaining)</span> 
+                    </span>
+                </li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="flex align-items-center justify-content-between mb-4">
+                <h5>Medications Expiring Soon</h5>
+                <div>
+
+                </div>
+            </div>
+
+            <p-table [value]="expiringSoonMedications" [paginator]="true" [rows]="5" responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th>Medication</th>
+                        <th>Batch</th>
+                        <th>Expiry Date </th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-medication>
+                    <tr>
+                        <td> <a [routerLink]="getProductURL(medication.id)">{{medication.name}}</a></td>
+                        <td>{{medication.batches[0].batchNumber}}</td>
+                        <td>{{medication.batches[0].expiryDate | date:'mediumDate'}}</td>
+                        <td>{{medication.batches[0].quantity}}</td>
+                        <td>
+                            <p-tag 
+                                [value]="medication.expiryDate > today ? 'Expiring Soon' : 'Expired'" 
+                                [severity]="medication.expiryDate > today ?  'warning' : 'danger'">
+                            </p-tag>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+       
+    </div>
+
+    <div class="col-12 xl:col-6">
+        <div class="card">
+            <h5>Patient Demographics</h5>
+            <p-chart type="pie" [data]="patientDemographicsData" [options]="patientDemographicsOptions"></p-chart> 
+        </div>
+
+
+
+    </div>
+</div>

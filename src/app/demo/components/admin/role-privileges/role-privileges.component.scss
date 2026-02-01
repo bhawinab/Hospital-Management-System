@@ -1,0 +1,13 @@
+/* role-privileges.component.css */
+/* Add custom styles for drag-and-drop functionality */
+.p-droppable {
+    min-height: 100px;
+    border: 2px dashed #ccc;
+    border-radius: 4px;
+    padding: 1rem;
+    transition: border-color 0.3s ease;
+  }
+  
+  .p-droppable.dragover {
+    border-color: #2196F3;
+  }

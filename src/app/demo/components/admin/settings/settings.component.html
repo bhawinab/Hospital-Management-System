@@ -1,0 +1,60 @@
+<div class="card">
+  <h5>System Settings</h5>
+  <form [formGroup]="hospitalForm" (ngSubmit)="onSubmit()">
+    <div class="grid p-fluid">
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="name">System Name</label>
+          <input pInputText id="name" formControlName="name" />
+        </div>
+      </div>
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="email">Email</label>
+          <input pInputText id="email" formControlName="email" />
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="field">
+          <label for="address">Address</label>
+          <textarea pInputTextarea id="address" formControlName="address" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="col-12 md:col-4">
+        <div class="field">
+          <label for="city">City</label>
+          <input pInputText id="city" formControlName="city" />
+        </div>
+      </div>
+      <div class="col-12 md:col-4">
+        <div class="field">
+          <label for="state">State</label>
+          <input pInputText id="state" formControlName="state" />
+        </div>
+      </div>
+      <div class="col-12 md:col-4">
+        <div class="field">
+          <label for="zipCode">Zip Code</label>
+          <p-inputNumber id="zipCode" formControlName="zipCode"></p-inputNumber>
+        </div>
+      </div>
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="phoneNumber">Phone Number</label>
+          <p-inputMask id="phoneNumber" formControlName="phoneNumber" mask="(999) 999-9999"></p-inputMask>
+        </div>
+      </div>
+      <div class="col-12 md:col-6">
+        <div class="field">
+          <label for="timings">Timings</label>
+          <input pInputText id="timings" formControlName="timings" />
+        </div>
+      </div>
+    </div>
+    <div class="flex justify-content-end">
+      <p-button type="submit" label="Save Changes" [disabled]="!hospitalForm.valid"></p-button>
+    </div>
+  </form>
+</div>
+
+<p-toast></p-toast>

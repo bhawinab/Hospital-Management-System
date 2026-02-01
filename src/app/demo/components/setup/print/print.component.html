@@ -1,0 +1,42 @@
+<div class="card">
+    <div class="flex justify-content-between align-items-center mb-3">
+        <h3>Print template List</h3>
+        <p-button icon="pi pi-plus" label="Add Print" styleClass="p-button-success" routerLink="/pharmacy/products/new"></p-button>
+    </div>
+    
+    <p-table [value]="printList" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+             [tableStyle]="{'min-width': '50rem'}"
+             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+             [rowsPerPageOptions]="[10,25,50]">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>ID</th>
+                <th>Template Name</th>
+                <th>Type</th>
+                <th>Is Default</th>
+                <th>Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-print>
+            <tr>
+                <td>{{print.id}}</td>
+                <td>{{print.title}}</td>
+                <td>{{print.type}}</td>
+                <td>{{print.isDefault}}</td>
+                <td>
+                    <button pButton pRipple icon="pi pi-eye"
+                    class="p-button-rounded p-button-text p-button-warning mr-2" (click)="getPrintTemplate(print.id)">
+                   </button>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="paginatorright">
+            <p-button type="button" icon="pi pi-cloud" styleClass="p-button-text" ></p-button>
+        </ng-template>
+    </p-table>
+</div>
+<p-dialog [(visible)]="displayTemplate" [modal]="true" [style]="{width: '70vw'}" header="Template Preview" [closable]="true">
+    <div *ngIf="selectedTemplate">
+        <iframe #templateIframe [style]="{width: '100%', height: '500px'}"></iframe>
+    </div>
+</p-dialog>

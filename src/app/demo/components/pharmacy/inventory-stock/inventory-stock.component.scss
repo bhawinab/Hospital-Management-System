@@ -1,0 +1,77 @@
+.card {
+    padding: 2rem;
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+  }
+  
+  .text-center {
+    text-align: center;
+  }
+  
+  .p-toolbar-group-left,
+  .p-toolbar-group-right {
+    display: flex;
+    align-items: center;
+  }
+  
+  .p-toolbar-group-left .p-button,
+  .p-toolbar-group-right .p-button {
+    margin-right: 0.5rem;
+  }
+  
+  .p-toolbar-group-right {
+    margin-left: auto;
+  }
+  
+  .p-datatable-customers .p-datatable-thead > tr > th {
+    padding: 1rem;
+    background-color: var(--surface-b);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  
+  .p-datatable-customers .p-datatable-tbody > tr {
+    transition: background-color 0.3s;
+  }
+  
+  .p-datatable-customers .p-datatable-tbody > tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+  
+  .p-datatable-customers .p-datatable-tbody > tr:hover {
+    background-color: #e0f7fa;
+  }
+  
+  .p-datatable-customers .p-datatable-tbody > tr > td {
+    padding: 1rem;
+  }
+  
+  .badge {
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+  }
+  
+  .p-badge-success {
+    background-color: #28a745;
+    color: #ffffff;
+  }
+  
+  .p-badge-danger {
+    background-color: #dc3545;
+    color: #ffffff;
+  }
+  
+  .flex {
+    display: flex;
+  }
+  
+  .justify-content-end {
+    justify-content: flex-end;
+  }
+  
+  .justify-content-center {
+    justify-content: center;
+  }
+  

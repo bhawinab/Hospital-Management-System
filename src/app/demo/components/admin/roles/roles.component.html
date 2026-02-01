@@ -1,0 +1,40 @@
+<!-- roles.component.html -->
+<p-toast></p-toast>
+
+<div class="card">
+  <!-- Header Section -->
+  <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center mb-4">
+    <div class="flex flex-column">
+      <h2 class="text-2xl font-semibold m-0 mb-2">Roles List</h2>
+      <span class="text-500">View all roles and their assigned privileges</span>
+    </div>
+  </div>
+
+  <!-- Roles Table -->
+  <p-table [value]="roles" [paginator]="true" [rows]="10" [rowsPerPageOptions]="[10, 25, 50]" [showCurrentPageReport]="true"
+           currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles" responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="name">Role <p-sortIcon field="name"></p-sortIcon></th>
+        <th pSortableColumn="privilegeCount">Privileges Assigned <p-sortIcon field="privilegeCount"></p-sortIcon></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-role>
+      <tr>
+        <td>{{ role.name }}</td>
+        <td>{{ role.privilegeCount }}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="2">
+          <div class="flex flex-column align-items-center p-5">
+            <i class="pi pi-users text-6xl text-500 mb-4"></i>
+            <h3 class="m-0 mb-2">No Roles Found</h3>
+            <p class="text-500 mb-4">There are no roles to display.</p>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

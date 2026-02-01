@@ -1,0 +1,44 @@
+.p-dialog-custom .avatar-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.p-dialog-custom .avatar-container .avatar {
+  width: 100px;
+  height: 100px;
+  font-size: 2.5rem;
+  background-color: var(--primary-color, #007ad9);
+  color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.p-dialog-custom .p-card {
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.p-dialog-custom .p-card-body {
+  gap: 1.5rem;
+}
+
+.p-dialog-custom .p-field {
+  margin-bottom: 1.5rem;
+}
+
+.p-dialog-custom .flex {
+  gap: 1rem;
+}
+
+/* Buttons */
+.p-button-secondary {
+  background-color: #e0e0e0 !important;
+  color: #333333 !important;
+}
+
+.p-button-success {
+  background-color: #4caf50 !important;
+  color: #ffffff !important;
+}

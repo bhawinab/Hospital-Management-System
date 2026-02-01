@@ -1,0 +1,110 @@
+<div class="card">
+    <div class="flex justify-content-between align-items-center mb-3">
+      <h3>Appointments</h3>
+      <div class="flex align-items-center">
+        <span class="p-input-icon-left mr-3">
+          <i class="pi pi-search"></i>
+          <input
+            type="text"
+            pInputText
+            placeholder="Global Search"
+            (input)="applyGlobalFilter($event)"
+          />
+        </span>
+        <button
+          pButton
+          pRipple
+          label="New Appointment"
+          icon="pi pi-plus"
+          routerLink="/appointments/new"
+        ></button>
+      </div>
+    </div>
+  
+    <p-table
+      #dt
+      [value]="appointments"
+      [paginator]="true"
+      [rows]="rows"
+      [totalRecords]="totalRecords"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+      [globalFilterFields]="[
+        'patient.firstName',
+        'patient.lastName',
+        'appointmentDate',
+        'type',
+        'status',
+        'physician.name'
+      ]"
+      [loading]="loading"
+      (onPage)="onPageChange($event)"
+      [lazy]="true"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>#</th>
+          <th pSortableColumn="patient.firstName">
+            Patient Name <p-sortIcon field="patient.firstName"></p-sortIcon>
+          </th>
+          <th pSortableColumn="appointmentDate">
+            Date & Time <p-sortIcon field="appointmentDate"></p-sortIcon>
+          </th>
+          <th>Physician</th>
+          <th pSortableColumn="type">
+            Type <p-sortIcon field="type"></p-sortIcon>
+          </th>
+          <th pSortableColumn="status">
+            Status <p-sortIcon field="status"></p-sortIcon>
+          </th>
+          <th>MRN</th>
+          <th>Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-appointment>
+        <tr>
+          <td>{{ appointment.id }}</td>
+          <td>{{ appointment.patient.firstName }} {{ appointment.patient.lastName }}</td>
+          <td>{{ appointment.appointmentDate | date: 'medium' }}</td>
+          <td>{{ appointment.physician.name }}</td>
+          <td>{{ appointment.type }}</td>
+          <td>
+            <p-tag
+              [value]="appointment.status"
+              [severity]="getStatusSeverity(appointment.status)"
+            ></p-tag>
+          </td>
+          <td>{{ appointment.patientId }}</td>
+          <td>
+            <button
+              pButton
+              pRipple
+              icon="pi pi-eye"
+              class="p-button-rounded p-button-text p-button-info mr-2"
+              [rounded]="true"
+              [text]="true"
+              (click)="viewAppointment(appointment.id)"
+            ></button>
+            <button
+              pButton
+              pRipple
+              icon="pi pi-trash"
+              class="p-button-rounded p-button-danger p-button-text"
+              [rounded]="true"
+              [text]="true"
+              (click)="confirmDeleteAppointment(appointment.id)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="8">No appointments found.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  
+  <p-confirmDialog [style]="{ width: '450px' }"></p-confirmDialog>
+  <p-toast></p-toast>

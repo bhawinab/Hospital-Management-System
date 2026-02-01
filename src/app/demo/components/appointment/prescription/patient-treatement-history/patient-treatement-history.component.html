@@ -1,0 +1,189 @@
+<p-table [value]="appointmentHistory" [paginator]="true" [rows]="10" responsiveLayout="scroll">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Ref No</th>
+        <th>Date</th>
+        <th>Chief Complaint</th>
+        <th>Consultant Doctor</th>
+        <th>Weight (kg)</th>
+        <th>Blood Pressure</th>
+        <th>Heart Rate (bpm)</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-appointment>
+      <tr>
+        <td>{{ appointment.id }}</td>
+        <td>{{ appointment.appointmentDate | date: 'dd/MM/yyyy' }}</td>
+        <td>{{ appointment.Prescription?.notes || 'N/A' }}</td>
+        <td>{{ appointment.physician.name }}</td>
+        <td>{{ appointment.weight || 'N/A' }}</td>
+        <td>{{ appointment.bp || 'N/A' }}</td>
+        <td>{{ appointment.heartRate || 'N/A' }}</td>
+        <td>{{ appointment.status }}</td>
+        <td>
+          <button 
+            pButton 
+            icon="pi pi-eye" 
+            class="p-button-text p-button-info" 
+            (click)="viewAppointment(appointment.id)" 
+            aria-label="View Appointment Details"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-dialog 
+  [(visible)]="displayDialog" 
+  [modal]="true" 
+  [closable]="true"
+  [style]="{width: '80vw'}" 
+  [breakpoints]="{'960px': '95vw'}"
+  styleClass="p-fluid"
+  (onHide)="closeDialog()">
+  
+  <ng-template pTemplate="header">
+      <div class="flex align-items-center gap-2">
+          <i class="pi pi-calendar"></i>
+          <span class="font-bold">Appointment Details</span>
+      </div>
+  </ng-template>
+
+  <div *ngIf="appointmentDetails" class="grid">
+      <!-- Patient Vitals Section -->
+      <div class="col-12 md:col-6">
+          <div class="surface-card p-4 border-round">
+              <h3 class="mt-0 mb-4 flex align-items-center gap-2">
+                  Patient Vitals
+              </h3>
+              
+              <div class="grid p-fluid">
+                  <div class="col-12 md:col-6 field">
+                      <label class="font-bold block mb-2">Appointment Date</label>
+                      <div class="text-500">
+                          {{ appointmentDetails.appointmentDate | date: 'dd MMM yyyy, HH:mm' }}
+                      </div>
+                  </div>
+                  
+                  <div class="col-12 md:col-6 field">
+                      <label class="font-bold block mb-2">Status</label>
+                      <p-tag [severity]="getStatusSeverity(appointmentDetails.status)">
+                          {{ appointmentDetails.status }}
+                      </p-tag>
+                  </div>
+
+                  <div class="col-12 md:col-6 field">
+                      <label class="font-bold block mb-2">Weight</label>
+                      <div class="flex align-items-center gap-2">
+                          <span>{{ appointmentDetails.weight }} kg</span>
+                          <i *ngIf="!isWeightNormal(appointmentDetails.weight)" 
+                             class="pi pi-exclamation-triangle text-yellow-600" 
+                             pTooltip="Weight outside normal range">
+                          </i>
+                      </div>
+                  </div>
+                  
+                  <div class="col-12 md:col-6 field">
+                      <label class="font-bold block mb-2">Blood Pressure</label>
+                      <div class="flex align-items-center gap-2">
+                          <span>{{ appointmentDetails.bp }} mmHg</span>
+                          <i *ngIf="!isBPNormal(appointmentDetails.bp)" 
+                             [class]="getBPWarningIcon(appointmentDetails.bp)"
+                             [pTooltip]="getBPWarningMessage(appointmentDetails.bp)">
+                          </i>
+                      </div>
+                  </div>
+                  
+                  <div class="col-12 md:col-6 field">
+                      <label class="font-bold block mb-2">Heart Rate</label>
+                      <div class="flex align-items-center gap-2">
+                          <span>{{ appointmentDetails.heartRate }} bpm</span>
+                          <i *ngIf="!isHeartRateNormal(appointmentDetails.heartRate)" 
+                             [class]="getHeartRateWarningIcon(appointmentDetails.heartRate)"
+                             [pTooltip]="getHeartRateWarningMessage(appointmentDetails.heartRate)">
+                          </i>
+                      </div>
+                  </div>
+                  
+                  <div class="col-12 field" *ngIf="appointmentDetails.allergy">
+                      <label class="font-bold block mb-2">Allergies</label>
+                      <p-tag severity="danger" icon="pi pi-exclamation-triangle">
+                          {{ appointmentDetails.allergy }}
+                      </p-tag>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <!-- Prescription Section -->
+      <div class="col-12 md:col-6">
+          <div class="surface-card p-4 border-round">
+              <h3 class="mt-0 mb-4 flex align-items-center gap-2">
+                  Prescription
+              </h3>
+
+              <p-table  *ngIf="appointmentDetails.Prescription?.medication"
+                  [value]="appointmentDetails.Prescription?.medication"
+                  [paginator]="true" 
+                  [rows]="5"
+                  [rowHover]="true"
+                  styleClass="p-datatable-sm"
+                  responsiveLayout="stack"
+                  [breakpoint]="'960px'">
+                  
+                  <ng-template pTemplate="header">
+                      <tr>
+                          <th>Medication</th>
+                          <th>Dosage</th>
+                          <th>Schedule</th>
+                          <th>Duration</th>
+                      </tr>
+                  </ng-template>
+
+                  <ng-template pTemplate="body" let-medication>
+                      <tr>
+                          <td>
+                              {{ medication.name.name }}
+                                <br>
+                                <small class="text-500">{{ medication.name.brand }}</small>
+                          </td>
+                          <td>
+                              {{ medication.dose }} units
+                          </td>
+                          <td>
+                              <div class="flex flex-column gap-2">
+                                  <div class="flex flex-wrap gap-1">
+                                      <p-chip *ngFor="let time of medication.timing"
+                                          [label]="time">
+                                      </p-chip>
+                                  </div>
+                                  <small class="text-500">{{ medication.beforeOrAfterFood }} food</small>
+                              </div>
+                          </td>
+                          <td>
+                              {{ medication.days }} days
+                              <br>
+                              <small class="text-500">Qty: {{ medication.quantity }}</small>
+                          </td>
+                      </tr>
+                  </ng-template>
+              </p-table>
+              <div *ngIf="!appointmentDetails.Prescription?.medication">
+                    <p>No prescription available.</p>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+      <div class="flex justify-content-end gap-2">
+          <p-button 
+              icon="pi pi-times" 
+              label="Close" 
+              (onClick)="closeDialog()"
+              styleClass="p-button-outlined">
+          </p-button>
+      </div>
+  </ng-template>
+</p-dialog>

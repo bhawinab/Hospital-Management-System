@@ -1,0 +1,39 @@
+<div class="card">
+    <p-toolbar>
+        <div class="p-toolbar-group-left">
+            <button pButton icon="pi pi-plus" label="New Transaction" class="p-button-success" (click)="navigateToNewTransaction()"></button>
+        </div>
+        <div class="p-toolbar-group-right">
+            <button pButton icon="pi pi-refresh" label="Refresh" class="p-button-primary" (click)="fetchTransactions()"></button>
+        </div>
+    </p-toolbar>
+
+    <p-table [value]="transactions" [responsiveLayout]="'scroll'" class="p-datatable-customers">
+        <ng-template pTemplate="header">
+            <tr>
+                <th>Invoice Number</th>
+                <th>Invoice Date</th>
+                <th>Customer Name</th>
+                <th>Total Amount</th>
+                <th>Transaction Type</th>
+                <th>Status</th>
+                <th style="width: 8rem">Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-transaction>
+            <tr>
+                <td>{{ transaction.invoiceNumber }}</td>
+                <td>{{ transaction.invoiceDate | date: 'shortDate' }}</td>
+                <td>{{ transaction.customerName }}</td>
+                <td>{{ transaction.totalAmount }}</td>
+                <td>{{ transaction.transactionType }}</td>
+                <td>{{ transaction.status }}</td>
+                <td class="flex">
+                    <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-text p-button-info mr-2" (click)="viewTransactionDetails(transaction.id)"></button>
+                    <!-- <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-text p-button-warning mr-2" (click)="editTransaction(transaction.id)"></button>
+                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-text p-button-danger" (click)="deleteTransaction(transaction.id)"></button> -->
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>

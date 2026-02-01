@@ -1,0 +1,30 @@
+.form-container {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .p-panel {
+    margin-bottom: 2rem;
+  }
+  
+  .p-field {
+    margin-bottom: 1rem;
+  }
+  
+  .p-field .p-col-12 {
+    margin-bottom: 0.5rem;
+  }
+  
+  .p-field .p-col-12.p-md-2 {
+    display: flex;
+    align-items: center;
+  }
+  
+  .p-button-primary {
+    width: 100%;
+  }
+  

@@ -1,0 +1,148 @@
+<div class="card">
+    <!-- Header Section -->
+    <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center mb-4">
+        <div class="flex flex-column">
+            <h2 class="text-2xl font-semibold m-0 mb-2">Patient Records</h2>
+            <span class="text-500">Managing {{patients.length}} patients</span>
+        </div>
+        <div class="flex gap-2 mt-3 md:mt-0">
+            <button pButton icon="pi pi-plus" label="New Patient" 
+                    class="p-button-primary" routerLink="/patients/new"></button>
+            <button pButton icon="pi pi-user" label="Existing Patient"
+                    class="p-button-outlined" routerLink="/appointments/new"></button>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="grid mb-4">
+        <div class="col-12 md:col-2">
+            <span class="p-input-icon-left w-full">
+                <i class="pi pi-hashtag"></i>
+                <input pInputText class="w-full" type="text" 
+                       (input)="dt.filter($event.target.value, 'id', 'contains')"
+                       placeholder="Search MRN..." />
+            </span>
+        </div>
+        <div class="col-12 md:col-2">
+            <span class="p-input-icon-left w-full">
+                <i class="pi pi-user"></i>
+                <input pInputText class="w-full" type="text" 
+                       (input)="filterByFirstName($event.target.value)"
+                       placeholder="Search First Name..." />
+            </span>
+        </div>
+        <div class="col-12 md:col-2">
+            <span class="p-input-icon-left w-full">
+                <i class="pi pi-user"></i>
+                <input pInputText class="w-full" type="text" 
+                       (input)="filterByLastName($event.target.value)"
+                       placeholder="Search Last Name..." />
+            </span>
+        </div>
+        <div class="col-12 md:col-2">
+            <span class="p-input-icon-left w-full">
+                <i class="pi pi-phone"></i>
+                <input pInputText class="w-full" type="text" 
+                       (input)="dt.filter($event.target.value, 'phoneNumber', 'contains')"
+                       placeholder="Search Phone..." />
+            </span>
+        </div>
+        <div class="col-12 md:col-2">
+            <div class="flex gap-2 w-full">
+                <p-dropdown [options]="genderOptions" placeholder="Gender"
+                           (onChange)="dt.filter($event.value, 'gender', 'equals')"
+                           [showClear]="true" styleClass="w-full"></p-dropdown>
+            </div>
+        </div>
+        <div class="col-12 md:col-2">
+            <div class="flex gap-2 w-full justify-content-end">
+                <!-- <button pButton icon="pi pi-download" 
+                        class="p-button-outlined p-button-secondary"
+                        pTooltip="Export to CSV" (click)="exportCSV(dt)"></button> -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <p-table #dt [value]="patients" 
+             [rows]="10" 
+             [paginator]="true"
+             [rowsPerPageOptions]="[10,25,50]"
+             [showCurrentPageReport]="true"
+             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} patients"
+             responsiveLayout="scroll"
+             styleClass="p-datatable-sm">
+        
+        <ng-template pTemplate="header">
+            <tr>
+                <th pSortableColumn="id" style="min-width: 8rem">
+                    MRN <p-sortIcon field="id"></p-sortIcon>
+                </th>
+                <th pSortableColumn="firstName" style="min-width: 10rem">
+                    First Name <p-sortIcon field="firstName"></p-sortIcon>
+                </th>
+                <th pSortableColumn="lastName" style="min-width: 10rem">
+                    Last Name <p-sortIcon field="lastName"></p-sortIcon>
+                </th>
+                <th pSortableColumn="phoneNumber" style="min-width: 10rem">
+                    Phone <p-sortIcon field="phoneNumber"></p-sortIcon>
+                </th>
+                <th pSortableColumn="dateOfBirth" style="min-width: 10rem">
+                    DOB <p-sortIcon field="dateOfBirth"></p-sortIcon>
+                </th>
+                <th pSortableColumn="gender" style="min-width: 8rem">
+                    Gender <p-sortIcon field="gender"></p-sortIcon>
+                </th>
+                <th pSortableColumn="address" style="min-width: 12rem">
+                    Address <p-sortIcon field="address"></p-sortIcon>
+                </th>
+                <th style="min-width: 8rem">Actions</th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-patient>
+            <tr>
+                <td>{{patient.id}}</td>
+                <td>{{ patient.firstName}}</td>
+                <td>{{ patient.lastName}}</td>
+                <td>{{ patient.phoneNumber}}</td>
+                <td>{{ patient.dateOfBirth | date:'mediumDate'}}</td>
+                <td>{{ patient.gender}}</td>
+                <td>{{ patient.address}}</td>
+                <td>
+                    <div class="flex gap-2 justify-content-center">
+                        <button pButton icon="pi pi-eye" 
+                                class="p-button-rounded p-button-text p-button-info"
+                                pTooltip="View Details" (click)="viewPatient(patient.id)"></button>
+                        <button pButton icon="pi pi-trash"
+                                class="p-button-rounded p-button-text p-button-danger"
+                                pTooltip="Delete" (click)="confirmDeletePatient(patient.id)"></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="8">
+                    <div class="flex flex-column align-items-center p-5">
+                        <i class="pi pi-users text-6xl text-500 mb-4"></i>
+                        <h3 class="m-0 mb-2">No Patients Found</h3>
+                        <p class="text-500 mb-4">Try adjusting your filters or add a new patient.</p>
+                        <button pButton label="Add New Patient" icon="pi pi-plus"
+                                routerLink="/patients/new"></button>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-confirmDialog header="Confirm Delete" 
+                 icon="pi pi-exclamation-triangle"
+                 [style]="{width: '450px'}"
+                 acceptButtonStyleClass="p-button-danger"
+                 rejectButtonStyleClass="p-button-text">
+</p-confirmDialog>
+
+<p-toast></p-toast>

@@ -1,0 +1,56 @@
+<p-panel header="Unit Type" >
+    <ng-template pTemplate="icons">
+        <button pButton label="Add Unit Type" icon="pi pi-plus" class="p-button-outlined" (click)="openNewUnitTypeDialog()"></button>
+    </ng-template>
+    <p-table #dt [value]="unitTypes" [rows]="10" [paginator]="true"
+             [globalFilterFields]="['name','description']"
+             [tableStyle]="{'min-width': '75rem'}"
+             [rowHover]="true" dataKey="id"
+             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+             [showCurrentPageReport]="true">
+        <ng-template pTemplate="caption">
+            <div class="flex align" >
+                <span class="p-input-icon-left">
+                    <i class="pi pi-search"></i>
+                    <input pInputText type="text" (input)="dt.filterGlobal($event.target.value, 'contains')" placeholder="Search..." />
+                </span>
+                <p-dropdown [options]="[10, 25, 50]" [(ngModel)]="dt.rows" placeholder="Rows per page"></p-dropdown>
+            </div>
+        </ng-template>
+        <ng-template pTemplate="header">
+            <tr>
+                <th pSortableColumn="name" style="width:20%">Name <p-sortIcon field="name"></p-sortIcon></th>
+                <th pSortableColumn="description" style="width:55%">Description <p-sortIcon field="description"></p-sortIcon></th>
+                <th style="width:10%">Action</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-unitType>
+            <tr>
+                <td>{{unitType.name}}</td>
+                <td>{{unitType.description}}</td>
+                <td>
+                    <button pButton icon="pi pi-pencil" class="p-button-text p-button-secondary"></button>
+                    <button pButton icon="pi pi-trash" class="p-button-text p-button-danger"></button>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</p-panel>
+
+<p-dialog [(visible)]="displayNewUnitTypeDialog" [style]="{width: '450px'}" header="Add New Unit Type" [modal]="true" styleClass="p-fluid">
+    <ng-template pTemplate="content">
+        <div class="p-field">
+            <label for="name">Name</label>
+            <input type="text" pInputText id="name" [(ngModel)]="newUnitType.name" required autofocus />
+        </div>
+        <div class="p-field">
+            <label for="description">Description</label>
+            <textarea id="description" pInputTextarea [(ngModel)]="newUnitType.description" required rows="3" cols="20"></textarea>
+        </div>
+    </ng-template>
+    
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
+        <button pButton pRipple label="Save" icon="pi pi-check" class="p-button-text" (click)="saveNewUnitType()"></button>
+    </ng-template>
+</p-dialog>

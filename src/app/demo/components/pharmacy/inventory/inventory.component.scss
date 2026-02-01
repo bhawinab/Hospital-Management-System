@@ -1,0 +1,47 @@
+.custom-table .p-datatable-thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface-b);
+    padding: 1rem;
+  }
+  
+  .custom-table .p-datatable-tbody > tr {
+    transition: background-color 0.3s;
+  }
+  
+  .custom-table .p-datatable-tbody > tr:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+  
+  .custom-table .p-datatable-tbody > tr:hover {
+    background-color: #e0f7fa;
+  }
+  
+  .custom-table .p-datatable-tbody > tr > td {
+    padding: 1rem;
+  }
+  
+  .custom-table .p-button-rounded {
+    padding: 0.5rem;
+  }
+  
+  .custom-table .p-button-rounded.p-button-text {
+    border: none;
+  }
+  
+  .custom-table .p-toolbar-group-left,
+  .custom-table .p-toolbar-group-right {
+    display: flex;
+    align-items: center;
+  }
+  
+  .custom-table .p-toolbar-group-left .p-button,
+  .custom-table .p-toolbar-group-right .p-input-icon-left {
+    margin-right: 0.5rem;
+  }
+  
+  .custom-table .p-toolbar-group-right .p-input-icon-left i {
+    margin-right: 0.5rem;
+  }
+  

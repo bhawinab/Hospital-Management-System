@@ -1,0 +1,53 @@
+<p-card>
+  <ng-template pTemplate="title">
+      <div class="flex justify-content-between align-items-center">
+          <h3>Stock Management</h3>
+          <button
+              pButton
+              pRipple
+              label="New Product"
+              icon="pi pi-plus"
+              class="p-button-success"
+              routerLink="/pharmacy/products/new"
+          ></button>
+      </div>
+  </ng-template>
+  <ng-template pTemplate="content">
+      <p-treeTable [value]="treeNodes" [paginator]="true" [rows]="10" [loading]="loading"
+                   [showCurrentPageReport]="true" [rowsPerPageOptions]="[10,25,50]"
+                   currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+                   styleClass="p-treetable-striped">
+          <ng-template pTemplate="header">
+              <tr>
+                  <th>Name/Batch</th>
+                  <th >Id  </th>
+                  <th>Brand</th>
+                  <th>Pharma Name</th>
+                  <th>Alert Low Stock</th>
+                  <th>Alert Expiry</th>
+                  <th>Expiry Date</th>
+                  <th>Actions</th>
+              </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+              <tr [ttRow]="rowNode">
+                  <td>
+                      <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+                      {{rowData.name || rowData.batchNumber}}
+                  </td>
+                  <td >{{rowData.id}}</td>
+                  <td>{{rowData.brand}}</td>
+                  <td>{{rowData.pharmaName}}</td>
+                  <td>{{rowData.alertLowStock}}</td>
+                  <td>{{rowData.alertExpiry}}</td>
+                  <td>{{rowData.expiryDate | date:'mediumDate'}}</td>
+                  <td>
+                      <button *ngIf="rowNode.node.children" pButton type="button" icon="pi pi-eye" 
+                              (click)="viewProductDetails(rowData.id)" 
+                              class="p-button-text p-button-info p-button-sm"></button>
+                  </td>
+              </tr>
+          </ng-template>
+      </p-treeTable>
+  </ng-template>
+</p-card>

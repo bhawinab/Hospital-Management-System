@@ -1,0 +1,166 @@
+<div class="card">
+    <p-toast></p-toast>
+    <div class="">
+      <div class="flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">Bed Management</h2>
+        <p-button label="New Bed" icon="pi pi-plus" (click)="openNewBedDialog()"></p-button>
+      </div>
+  
+      <p-table 
+        [value]="beds" 
+        [rows]="10" 
+        [paginator]="true" 
+        [loading]="loading"
+        [(selection)]="selectedBeds"
+        dataKey="id"
+        [rowHover]="true"
+        [globalFilterFields]="['bedNumber', 'bedType.type', 'ward.name']"
+      >
+        <ng-template pTemplate="caption">
+          <div class="flex justify-content-between align-items-center">
+            <span class="p-input-icon-left">
+              <i class="pi pi-search"></i>
+              <input 
+                pInputText 
+                type="text" 
+                (input)="onGlobalFilter($event)" 
+                placeholder="Search..." 
+              />
+            </span>
+          </div>
+        </ng-template>
+  
+        <ng-template pTemplate="header">
+          <tr>
+            <th style="width: 4rem">
+              <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+            </th>
+            <th pSortableColumn="bedNumber">Bed Number <p-sortIcon field="bedNumber"></p-sortIcon></th>
+            <th pSortableColumn="bedType.type">Bed Type <p-sortIcon field="bedType.type"></p-sortIcon></th>
+            <th pSortableColumn="ward.name">Ward <p-sortIcon field="ward.name"></p-sortIcon></th>
+            <th pSortableColumn="isOccupied">Status <p-sortIcon field="isOccupied"></p-sortIcon></th>
+            <th pSortableColumn="occupiedBy.firstName">Patient <p-sortIcon field="occupiedBy.firstName"></p-sortIcon></th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+  
+        <ng-template pTemplate="body" let-bed>
+          <tr>
+            <td>
+              <p-tableCheckbox [value]="bed"></p-tableCheckbox>
+            </td>
+            <td>{{bed.bedNumber}}</td>
+            <td>{{bed.bedType?.type}}</td>
+            <td>{{bed.ward?.name}}</td>
+            <td>
+              <p-tag 
+                [severity]="bed.isOccupied ? 'danger' : 'success'"
+                [value]="bed.isOccupied ? 'Occupied' : 'Available'"
+              ></p-tag>
+            </td>
+            <td>{{bed.occupiedBy ? bed.occupiedBy.firstName + ' ' + bed.occupiedBy.lastName : '-'}}</td>
+            <td>
+              <div class="flex gap-2">
+                <button 
+                  pButton 
+                  pRipple 
+                  icon="pi pi-pencil" 
+                  class="p-button-text p-button-secondary mr-2" 
+                  (click)="editBed(bed)"
+                ></button>
+                <button 
+                  pButton 
+                  pRipple 
+                  icon="pi pi-trash" 
+                  class="p-button-text p-button-danger" 
+                  (click)="deleteBed(bed)"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="text-center">No beds found.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  
+    <p-dialog 
+      [(visible)]="bedDialog" 
+      [style]="{width: '450px'}" 
+      header="Bed Details" 
+      [modal]="true" 
+      styleClass="p-fluid"
+    >
+      <ng-template pTemplate="content">
+        <div class="field">
+          <label for="bedNumber">Bed Number</label>
+          <input 
+            pInputText 
+            id="bedNumber" 
+            [(ngModel)]="currentBed.bedNumber" 
+            required 
+            autofocus 
+            [ngClass]="{'ng-invalid ng-dirty': submitted && !currentBed.bedNumber}"
+          />
+          <small class="p-error" *ngIf="submitted && !currentBed.bedNumber">Bed number is required.</small>
+        </div>
+        
+        <div class="field">
+          <label for="bedType">Bed Type</label>
+          <p-dropdown 
+            id="bedType"
+            [options]="bedTypes" 
+            [(ngModel)]="currentBed.bedTypeId" 
+            optionLabel="type" 
+            optionValue="id"
+            placeholder="Select a Bed Type"
+            [ngClass]="{'ng-invalid ng-dirty': submitted && !currentBed.bedTypeId}"
+          ></p-dropdown>
+          <small class="p-error" *ngIf="submitted && !currentBed.bedTypeId">Bed type is required.</small>
+        </div>
+  
+        <div class="field">
+          <label for="ward">Ward</label>
+          <p-dropdown 
+            id="ward"
+            [options]="wards" 
+            [(ngModel)]="currentBed.wardId" 
+            optionLabel="name" 
+            optionValue="id"
+            placeholder="Select a Ward"
+            [ngClass]="{'ng-invalid ng-dirty': submitted && !currentBed.wardId}"
+          ></p-dropdown>
+          <small class="p-error" *ngIf="submitted && !currentBed.wardId">Ward is required.</small>
+        </div>
+  
+        <div class="field">
+          <label for="status">Status</label>
+          <p-inputSwitch [(ngModel)]="currentBed.isOccupied"></p-inputSwitch>
+          <small class="ml-2">{{currentBed.isOccupied ? 'Occupied' : 'Available'}}</small>
+        </div>
+      </ng-template>
+  
+      <ng-template pTemplate="footer">
+        <button 
+          pButton 
+          label="Cancel" 
+          icon="pi pi-times" 
+          class="p-button-text" 
+          (click)="hideDialog()"
+        ></button>
+        <button 
+          pButton 
+          label="Save" 
+          icon="pi pi-check" 
+          class="p-button-text" 
+          (click)="saveBed()"
+        ></button>
+      </ng-template>
+    </p-dialog>
+  
+    <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
+  </div>

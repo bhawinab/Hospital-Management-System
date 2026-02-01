@@ -1,0 +1,91 @@
+<div class="card c-h-full flex flex-column">
+    <div class="flex-grow-0">
+        <!-- Header Section -->
+        <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center mb-4">
+            <div class="flex flex-column">
+                <h2 class="text-2xl font-semibold m-0 mb-2">Product List</h2>
+                <span class="text-500">Managing {{products.length}} products</span>
+            </div>
+            <div class="flex gap-2 mt-3 md:mt-0">
+                <p-button icon="pi pi-plus" label="Add Product" class="p-button-primary"
+                    routerLink="/pharmacy/products/new"></p-button>
+            </div>
+        </div>
+
+
+        <!-- Filters Section -->
+        <div class="grid mb-4">
+            <div class="col-12 md:col-3">
+                <span class="p-input-icon-left w-full">
+                    <i class="pi pi-hashtag"></i>
+                    <input pInputText class="w-full" type="text" [(ngModel)]="filters.id"
+                        (input)="updateFilters('id', $event.target.value)" placeholder="Search ID..." />
+                </span>
+            </div>
+            <div class="col-12 md:col-3">
+                <span class="p-input-icon-left w-full">
+                    <i class="pi pi-tag"></i>
+                    <input pInputText class="w-full" type="text" [(ngModel)]="filters.name"
+                        (input)="updateFilters('name', $event.target.value)" placeholder="Search Name..." />
+                </span>
+            </div>
+            <div class="col-12 md:col-3">
+                <span class="p-input-icon-left w-full">
+                    <i class="pi pi-building"></i>
+                    <input pInputText class="w-full" type="text" [(ngModel)]="filters.brand"
+                        (input)="updateFilters('brand', $event.target.value)" placeholder="Search Brand..." />
+                </span>
+            </div>
+            <div class="col-12 md:col-3">
+                <span class="p-input-icon-left w-full">
+                    <i class="pi pi-briefcase"></i>
+                    <input pInputText class="w-full" type="text" [(ngModel)]="filters.pharmaName"
+                        (input)="updateFilters('pharmaName', $event.target.value)"
+                        placeholder="Search Pharma Name..." />
+                </span>
+            </div>
+        </div>
+
+
+    </div>
+
+    <div class="flex-grow-1 overflow-auto">
+        <p-table #dt [value]="products" [paginator]="true" [rows]="rows" [first]="page * rows"
+            scrollable="true" scrollHeight="flex"
+            [showCurrentPageReport]="true" [tableStyle]="{'min-width': '50rem'}"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+            [rowsPerPageOptions]="[10,25,50]" (onPage)="onPageChange($event)">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th pSortableColumn="id">ID <p-sortIcon field="id"></p-sortIcon></th>
+                    <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
+                    <th pSortableColumn="brand">Brand <p-sortIcon field="brand"></p-sortIcon></th>
+                    <th pSortableColumn="pharmaName">Pharma Name <p-sortIcon field="pharmaName"></p-sortIcon></th>
+                    <th pSortableColumn="batches.batchNumber">Batch Number </th>
+                    <th pSortableColumn="batches.expiryDate">Expiry Date </th>
+                    <th pSortableColumn="batches.quantity">Quantity 
+                    </th>
+                    <th pSortableColumn="batches.mrp">MRP </th>
+                    <th>Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-product>
+                <tr>
+                    <td>{{product.id}}</td>
+                    <td>{{product.name}}</td>
+                    <td>{{product.brand}}</td>
+                    <td>{{product.pharmaName}}</td>
+                    <td>{{product.batches[0]?.batchNumber}}</td>
+                    <td>{{product.batches[0]?.expiryDate | date:'mediumDate'}}</td>
+                    <td>{{product.batches[0]?.quantity}}</td>
+                    <td>{{product.batches[0]?.mrp | currency:'INR':'symbol':'1.2-2'}}</td>
+                    <td>
+                        <button pButton pRipple icon="pi pi-pencil"
+                            class="p-button-rounded p-button-text p-button-warning mr-2"
+                            [routerLink]="['/pharmacy/products', product.id, 'edit']"></button>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</div>

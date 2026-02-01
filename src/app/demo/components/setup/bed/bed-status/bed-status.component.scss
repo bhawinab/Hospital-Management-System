@@ -1,0 +1,15 @@
+:host ::ng-deep {
+    .p-selectbutton {
+      .p-button {
+        background: var(--surface-card);
+        border: 1px solid var(--surface-border);
+        color: var(--text-color);
+        
+        &.p-highlight {
+          background: var(--primary-color);
+          border-color: var(--primary-color);
+          color: var(--primary-color-text);
+        }
+      }
+    }
+  }

@@ -1,0 +1,11 @@
+/* Ensure the table and content fill the available space */
+.p-card {
+    margin-top: 1rem;
+  }
+  
+  .white-space-nowrap {
+    white-space: nowrap;
+  }
+  :host::ng-deep.p-menu{
+    width: 100% !important;
+  }

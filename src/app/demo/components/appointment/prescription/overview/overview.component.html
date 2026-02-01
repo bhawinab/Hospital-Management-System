@@ -1,0 +1,210 @@
+
+
+  <div class="grid">
+    <div class="col-12 md:col-4">
+      <p-card>
+        <div class="flex flex-column gap-3">
+          <span class="flex justify-content-between">
+            <label class="font-bold">First Name:</label>
+            <span>{{ patientData.firstName }}</span>
+          </span>
+          <span class="flex justify-content-between">
+            <label class="font-bold">Last Name:</label>
+            <span>{{ patientData.lastName }}</span>
+          </span>
+          <span class="flex justify-content-between">
+            <label class="font-bold">Date of Birth:</label>
+            <span>{{ patientData.dateOfBirth | date: 'dd/MM/yyyy' }}</span>
+          </span>
+          <span class="flex justify-content-between">
+            <label class="font-bold">Gender:</label>
+            <span>{{ patientData.gender }}</span>
+          </span>
+          <span class="flex justify-content-between">
+            <label class="font-bold">Age:</label>
+            <span>{{ patientData.age }}</span>
+          </span>
+          <span class="flex justify-content-between">
+            <label class="font-bold">Phone:</label>
+            <span>{{ patientData.phoneNumber }}</span>
+          </span>
+          <span class="flex justify-content-between">
+            <label class="font-bold">Email:</label>
+            <span>{{ patientData.email }}</span>
+          </span>
+        </div>
+      </p-card>
+
+      <p-card styleClass="mt-3">
+        <ng-template pTemplate="title">
+          <div class="flex justify-content-between align-items-center">
+            <span>Case Details</span>
+          </div>
+        </ng-template>
+        <div class="flex flex-column gap-3">
+          <span class="flex justify-content-between">
+            <label class="font-bold">MRN:</label>
+            <span>{{ patientId }}</span>
+          </span>
+          <span class="flex justify-content-between">
+            <label class="font-bold">Appointment No:</label>
+            <span>{{ appointmentId }}</span>
+          </span>
+        </div>
+      </p-card>
+
+      
+    </div>
+
+    <!-- <div class="col-12 md:col-8">
+      <p-tabView>
+        <p-tabPanel header="Payment/Billing">
+          <div class="grid">
+            <div class="col-6">
+              <p-card>
+                <ng-template pTemplate="title">
+                  <span class="font-medium">OPD Payment/Billing</span>
+                </ng-template>
+                <p-progressBar [value]="100" [showValue]="true"></p-progressBar>
+              </p-card>
+            </div>
+            <div class="col-6">
+              <p-card>
+                <ng-template pTemplate="title">
+                  <span class="font-medium">Pharmacy Payment/Billing</span>
+                </ng-template>
+                <p-progressBar [value]="0" [showValue]="true"></p-progressBar>
+              </p-card>
+            </div>
+          </div>
+        </p-tabPanel>
+
+        <p-tabPanel header="Medical Info">
+          <p-accordion [multiple]="true">
+            <p-accordionTab header="Symptoms">
+              <p>{{ patientData.symptoms[0] }}</p>
+            </p-accordionTab>
+            <p-accordionTab header="Medication">
+              <p-table [value]="patientData.medications" [scrollable]="true" scrollHeight="300px">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>Date</th>
+                    <th>Medicine Name</th>
+                    <th>Dose</th>
+                    <th>Time</th>
+                    <th>Remark</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-medication>
+                  <tr>
+                    <td>{{ medication.date | date: 'dd/MM/yyyy' }}</td>
+                    <td>{{ medication.name }}</td>
+                    <td>{{ medication.dose }}</td>
+                    <td>{{ medication.time }}</td>
+                    <td>{{ medication.remark }}</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </p-accordionTab>
+            <p-accordionTab header="Lab Investigation">
+              <p-table [value]="patientData.labInvestigations" [scrollable]="true" scrollHeight="300px">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>Test Name</th>
+                    <th>Lab</th>
+                    <th>Sample Collected</th>
+                    <th>Expected Date</th>
+                    <th>Approved By</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-lab>
+                  <tr>
+                    <td>{{ lab.testName }}</td>
+                    <td>{{ lab.lab }}</td>
+                    <td>{{ lab.sampleCollected | date: 'dd/MM/yyyy' }}</td>
+                    <td>{{ lab.expectedDate | date: 'dd/MM/yyyy' }}</td>
+                    <td>{{ lab.approvedBy }}</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </p-accordionTab>
+          </p-accordion>
+        </p-tabPanel>
+
+        <p-tabPanel header="Charges">
+          <p-table [value]="patientData.charges" [scrollable]="true" scrollHeight="400px">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Name</th>
+                <th>Charge Type</th>
+                <th>Standard Charge</th>
+                <th>Tax</th>
+                <th>Applied Charge</th>
+                <th>Amount</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-charge>
+              <tr>
+                <td>{{ charge.name }}</td>
+                <td>{{ charge.chargeType }}</td>
+                <td>{{ charge.standardCharge }}</td>
+                <td>{{ charge.tax }}</td>
+                <td>{{ charge.appliedCharge }}</td>
+                <td>{{ charge.amount }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabPanel>
+      </p-tabView>
+    </div> -->
+    <div class="col-12 md:col-8">
+      <p-card styleClass="">
+        <ng-template pTemplate="title">
+          <div class="flex justify-content-between align-items-center">
+            <span>Medical History</span>
+            <p-button icon="pi pi-save" styleClass="p-button-text p-button-sm" (click)="saveMedicalHistory()" 
+                     pTooltip="Save Medical History"></p-button>
+          </div>
+        </ng-template>
+        <div class="flex flex-column gap-3">
+          <div class="field">
+            <label class="font-bold mb-2 block">Condition </label>
+            <textarea 
+                rows="5"
+                cols="50" 
+                pInputTextarea 
+                [autoResize]="true"
+                [(ngModel)]="patientData.pastMedicalHistory">
+            </textarea>
+          </div>
+          <!-- <div class="field">
+            <label class="font-bold mb-2 block">Medical Conditions</label>
+            <p-table [value]="patientData.medicalHistory" [scrollable]="true" scrollHeight="200px">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Condition</th>
+                  <th>Diagnosed Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-history>
+                <tr>
+                  <td>{{ history.condition }}</td>
+                  <td>{{ history.diagnosedDate | date:'dd/MM/yyyy' }}</td>
+                  <td>
+                    <p-tag [severity]="history.status === 'Active' ? 'danger' : 'success'" 
+                           [value]="history.status"></p-tag>
+                  </td>
+                  <td>
+                    <button pButton icon="pi pi-pencil" class="p-button-text p-button-sm" 
+                            (click)="editMedicalHistory(history)"></button>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div> -->
+        </div>
+      </p-card>
+    </div>
+  </div>

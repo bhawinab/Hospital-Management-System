@@ -1,0 +1,58 @@
+<p-card *ngIf="transaction" [header]="'Transaction Details - ' + transaction.invoiceNumber" [subheader]="'Date: ' + (transaction.invoiceDate | date:'medium')">
+  <div class="grid">
+    <div class="col-12 md:col-6">
+      <h3>Customer Information</h3>
+      <p><strong>Name:</strong> {{transaction.customerName || 'N/A'}}</p>
+      <p><strong>Transaction Type:</strong> {{transaction.transactionType}}</p>
+      <p><strong>Payment Method:</strong> {{transaction.paymentMethod}}</p>
+    </div>
+    <div class="col-12 md:col-6">
+      <h3>Transaction Summary</h3>
+      <p><strong>Invoice Number:</strong> {{transaction.invoiceNumber}}</p>
+      <p><strong>Total Amount:</strong> {{transaction.totalAmount | currency}}</p>
+      <p><strong>Status:</strong> {{transaction.status || 'N/A'}}</p>
+    </div>
+  </div>
+
+  <h3>Items</h3>
+  <p-table [value]="transaction.items" [tableStyle]="{'min-width': '50rem'}">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Product Name</th>
+        <th>Quantity</th>
+        <th>Unit Price</th>
+        <th>Discount</th>
+        <th>Amount</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-item>
+      <tr>
+        <td>{{item.product.name}}</td>
+        <td>{{item.quantity}}</td>
+        <td>{{item.unitPrice | currency}}</td>
+        <td>{{item.discount | percent}}</td>
+        <td>{{item.amount | currency}}</td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="footer">
+      <tr>
+        <td colspan="4" class="text-right">Total:</td>
+        <td>{{calculateTotal() | currency}}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <div class="mt-4">
+    <h3>Additional Information</h3>
+    <p><strong>Notes:</strong> {{transaction.notes || 'No notes available'}}</p>
+    <p><strong>Created At:</strong> {{transaction.createdAt | date:'medium'}}</p>
+    <p><strong>Updated At:</strong> {{transaction.updatedAt | date:'medium'}}</p>
+    <p><strong>Created By:</strong> {{transaction.user.name}} ({{transaction.user.email}})</p>
+  </div>
+
+  <p-footer>
+    <div class="flex justify-content-end">
+      <p-button label="Print" icon="pi pi-print" (onClick)="print()"></p-button>
+    </div>
+  </p-footer>
+</p-card>

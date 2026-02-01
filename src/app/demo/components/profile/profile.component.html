@@ -1,0 +1,239 @@
+<!-- profile.component.html -->
+<p-toast></p-toast>
+
+
+<div class="card c-h-full overflow-auto">
+  <div>
+    <div class="flex align-items-center justify-content-between p-3 pt-0">
+      <h2>Profile Information</h2>
+      <div class="flex gap-2">
+        <p-button *ngIf="editMode" label="Cancel" icon="pi pi-times" severity="secondary" (onClick)="toggleEditMode()">
+        </p-button>
+        <p-button *ngIf="editMode" label="Save Changes" icon="pi pi-save" (onClick)="onSubmit()" [loading]="loading">
+        </p-button>
+        <p-button *ngIf="!editMode" label="Edit Profile" icon="pi pi-pencil" (onClick)="toggleEditMode()">
+        </p-button>
+      </div>
+    </div>
+  </div>
+
+  <p-progressSpinner *ngIf="loading" styleClass="w-4rem h-4rem" strokeWidth="4"></p-progressSpinner>
+
+  <form [formGroup]="profileForm" class="p-fluid" *ngIf="!loading">
+    <div class="grid">
+      <!-- Profile Image Section -->
+      <!-- <div class="col-12 md:col-3 text-center">
+        <div class="profile-image-container mb-3">
+          <img [src]="profileForm.get('profileImage')?.value" class="w-full"
+            style="max-width: 200px; border-radius: 50%;">
+        </div>
+        <p-fileUpload *ngIf="editMode" mode="basic" chooseLabel="Upload Photo" [auto]="true" accept="image/*"
+          [maxFileSize]="1000000" (onUpload)="onUpload($event)">
+        </p-fileUpload>
+      </div> -->
+
+      <!-- Profile Information -->
+      <div class="col-12 md:col-9">
+        <div class="grid">
+          <!-- View Mode Panels -->
+          <ng-container *ngIf="!editMode">
+            <!-- Professional Information Panel -->
+            <div class="col-12">
+              <p-panel header="Professional Information" styleClass="mb-3">
+                <div class="grid">
+                  <div class="col-12 md:col-6">
+                    <div class="field">
+                      <label>Name</label>
+                      <div class="info-text">
+                        {{profileForm.get('name')?.value}}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 md:col-6">
+                    <div class="field">
+                      <label>Department</label>
+                      <div class="info-text">{{profileForm.get('department')?.value}}</div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 md:col-6">
+                    <div class="field">
+                      <label>License Number</label>
+                      <div class="info-text">{{profileForm.get('licenseNumber')?.value}}</div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 md:col-6">
+                    <div class="field">
+                      <label>Specialization</label>
+                      <div class="info-text">{{profileForm.get('specialization')?.value}}</div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 md:col-6">
+                    <div class="field">
+                      <label>Qualification</label>
+                      <div class="info-text">{{profileForm.get('qualification')?.value}}</div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 md:col-6">
+                    <div class="field">
+                      <label>Years of Experience</label>
+                      <div class="info-text">{{profileForm.get('experience')?.value}} years</div>
+                    </div>
+                  </div>
+                </div>
+              </p-panel>
+            </div>
+
+            <!-- Contact Information Panel -->
+            <div class="col-12">
+              <p-panel header="Contact Information" styleClass="mb-3">
+                <div class="grid">
+                  <div class="col-12 md:col-6">
+                    <div class="field">
+                      <label>Email</label>
+                      <div class="info-text">{{profileForm.get('email')?.value}}</div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 md:col-6">
+                    <div class="field">
+                      <label>Phone</label>
+                      <div class="info-text">{{profileForm.get('phone')?.value}}</div>
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="field">
+                      <label>Address</label>
+                      <div class="info-text">{{profileForm.get('address')?.value}}</div>
+                    </div>
+                  </div>
+                </div>
+              </p-panel>
+            </div>
+
+            <!-- Bio Panel -->
+            <div class="col-12">
+              <p-panel header="Professional Bio">
+                <p class="bio-text">{{profileForm.get('bio')?.value}}</p>
+              </p-panel>
+            </div>
+          </ng-container>
+
+          <!-- Edit Mode Fields -->
+          <ng-container *ngIf="editMode">
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label for="name">Name*</label>
+                <input id="name" type="text" pInputText formControlName="name">
+                <small class="p-error"
+                  *ngIf="profileForm.get('name')?.invalid && profileForm.get('name')?.touched">
+                  First name is required
+                </small>
+              </div>
+            </div>
+
+
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label for="email">Email*</label>
+                <input id="email" type="email" pInputText formControlName="email">
+                <small class="p-error" *ngIf="profileForm.get('email')?.invalid && profileForm.get('email')?.touched">
+                  Valid email is required
+                </small>
+              </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label for="phone">Phone Number*</label>
+                <p-inputMask id="phone" mask="(999) 999-9999" formControlName="phone">
+                </p-inputMask>
+                <small class="p-error" *ngIf="profileForm.get('phone')?.invalid && profileForm.get('phone')?.touched">
+                  Phone number is required
+                </small>
+              </div>
+            </div>
+
+
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label for="department">Department*</label>
+                <p-dropdown id="department" [options]="departments" formControlName="department" optionLabel="name"
+                  optionValue="name"
+                  [showClear]="true" placeholder="Select Department">
+                </p-dropdown>
+                <small class="p-error"
+                  *ngIf="profileForm.get('department')?.invalid && profileForm.get('department')?.touched">
+                  Department is required
+                </small>
+              </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label for="licenseNumber">License Number*</label>
+                <input id="licenseNumber" type="text" pInputText formControlName="licenseNumber">
+                <small class="p-error"
+                  *ngIf="profileForm.get('licenseNumber')?.invalid && profileForm.get('licenseNumber')?.touched">
+                  License number is required
+                </small>
+              </div>
+            </div>
+
+            <!-- qualification -->
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label for="qualification">Qualification</label>
+                <input id="qualification" type="text" pInputText formControlName="qualification">
+              </div>
+            </div>
+
+            <div class="col-12 md:col-6">
+              <div class="field">
+                <label for="experience">Years of Experience*</label>
+                <p-inputNumber id="experience" formControlName="experience" [showButtons]="true" [min]="0">
+                </p-inputNumber>
+                <small class="p-error"
+                  *ngIf="profileForm.get('experience')?.invalid && profileForm.get('experience')?.touched">
+                  Experience is required
+                </small>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="field">
+                <label for="specialization">Specialization</label>
+                <input id="specialization" type="text" pInputText formControlName="specialization">
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="field">
+                <label for="address">Address*</label>
+                <textarea id="address" pInputTextarea formControlName="address" [rows]="2">
+                    </textarea>
+                <small class="p-error"
+                  *ngIf="profileForm.get('address')?.invalid && profileForm.get('address')?.touched">
+                  Address is required
+                </small>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="field">
+                <label for="bio">Professional Bio</label>
+                <textarea id="bio" pInputTextarea formControlName="bio" [rows]="3">
+                    </textarea>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

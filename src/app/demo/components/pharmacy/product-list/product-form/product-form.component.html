@@ -1,0 +1,267 @@
+<div class="card">
+  <div class="grid">
+    <div class="col-12">
+      <div class="card-header flex justify-content-between align-items-center mb-4">
+        <div class="flex align-items-center">
+          <button 
+            pButton 
+            pRipple 
+            icon="pi pi-arrow-left" 
+            class="p-button-text p-button-secondary mr-3" 
+            (click)="backToProductList()"
+            pTooltip="Back to Product List" 
+            tooltipPosition="right"
+          ></button>
+          <h2 class="m-0 text-800">Product Details</h2>
+        </div>
+        
+        <div class="flex">
+          <button 
+            pButton 
+            pRipple 
+            icon="pi pi-info-circle" 
+            class="p-button-text p-button-secondary mr-2" 
+            (click)="showLegend()"
+            pTooltip="Show Legend" 
+            tooltipPosition="top"
+          ></button>
+          
+          <button 
+            *ngIf="editMode" 
+            pButton 
+            pRipple 
+            icon="pi pi-trash" 
+            label="Delete" 
+            class="p-button-danger mr-2"
+            (click)="confirmDeleteProduct()"
+            pTooltip="Delete Product" 
+            tooltipPosition="top"
+          ></button>
+          
+          <button 
+            pButton 
+            pRipple 
+            label="Save" 
+            icon="pi pi-check" 
+            class="p-button-success" 
+            (click)="saveProduct()"
+            [disabled]="productForm.invalid"
+            pTooltip="Save Product" 
+            tooltipPosition="top"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="productForm" class="p-fluid">
+    <div class="grid">
+      <div class="col-12 md:col-6 lg:col-4">
+        <div class="field">
+          <label for="name" class="font-semibold mb-2">Product Name</label>
+          <input 
+            pInputText 
+            id="name" 
+            formControlName="name" 
+            placeholder="Enter product name" 
+            class="w-full"
+          />
+          <small 
+            class="p-error" 
+            *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched"
+          >
+            Product name is required
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-6 lg:col-4">
+        <div class="field">
+          <label for="brand" class="font-semibold mb-2">Brand</label>
+          <input 
+            pInputText 
+            id="brand" 
+            formControlName="brand" 
+            placeholder="Enter brand name" 
+            class="w-full"
+          />
+          <small 
+            class="p-error" 
+            *ngIf="productForm.get('brand')?.invalid && productForm.get('brand')?.touched"
+          >
+            Brand is required
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-6 lg:col-4">
+        <div class="field">
+          <label for="pharmaName" class="font-semibold mb-2">Pharmaceutical Name</label>
+          <input 
+            pInputText 
+            id="pharmaName" 
+            formControlName="pharmaName" 
+            placeholder="Enter pharmaceutical name" 
+            class="w-full"
+          />
+          <small 
+            class="p-error" 
+            *ngIf="productForm.get('pharmaName')?.invalid && productForm.get('pharmaName')?.touched"
+          >
+            Pharmaceutical name is required
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-6 lg:col-4">
+        <div class="field">
+          <label for="category" class="font-semibold mb-2">Product Type</label>
+          <p-dropdown 
+            id="category" 
+            formControlName="productType" 
+            [options]="productTypes" 
+            placeholder="Select a category" 
+            styleClass="w-full"
+          ></p-dropdown>
+          <small 
+            class="p-error" 
+            *ngIf="productForm.get('category')?.invalid && productForm.get('category')?.touched"
+          >
+            Category is required
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-6 lg:col-4">
+        <div class="field">
+          <label for="alertLowStock" class="font-semibold mb-2">Low Stock Alert</label>
+          <p-inputNumber 
+            id="alertLowStock" 
+            formControlName="alertLowStock" 
+            [showButtons]="true"
+            placeholder="Set low stock threshold"
+          ></p-inputNumber>
+          <small 
+            class="p-error" 
+            *ngIf="productForm.get('alertLowStock')?.invalid && productForm.get('alertLowStock')?.touched"
+          >
+            Low stock alert is required
+          </small>
+        </div>
+      </div>
+
+      <div class="col-12 md:col-6 lg:col-4">
+        <div class="field">
+          <label for="dosage" class="font-semibold mb-2">Dosage</label>
+          <input 
+            pInputText 
+            id="dosage" 
+            formControlName="dosage" 
+            placeholder="Enter dosage" 
+            class="w-full"
+          />
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="field">
+          <label for="description" class="font-semibold mb-2">Description</label>
+          <textarea 
+            pInputTextarea 
+            id="description" 
+            formControlName="description" 
+            [autoResize]="true" 
+            rows="3" 
+            placeholder="Optional product description"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Batches Section -->
+    <div class="card mt-4">
+      <div class="flex justify-content-between align-items-center mb-3">
+        <h4 class="m-0">Product Batches</h4>
+        <button 
+          pButton 
+          pRipple 
+          label="Add Batch" 
+          icon="pi pi-plus" 
+          class="p-button-outlined p-button-primary w-10rem" 
+          (click)="addBatch()"
+          pTooltip="Add a new batch" 
+          tooltipPosition="left"
+        ></button>
+      </div>
+
+      <p-table [value]="batches.controls" [paginator]="true" [rows]="100"  [showCurrentPageReport]="true">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Batch Number</th>
+            <th>Expiry Date</th>
+            <th>Quantity</th>
+            <th>MRP</th>
+            <th>Purchase Price</th>
+            <th>Margin Price</th>
+            <th>Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-batch let-i="rowIndex">
+          <tr>
+            <td>
+              <input pInputText type="text" [formControl]="batch.get('batchNumber')" required />
+              <small class="p-error" *ngIf="batch.get('batchNumber')?.hasError('required') && batch.get('batchNumber')?.touched">
+                Batch Number is required
+              </small>
+            </td>
+            <td >
+              <div style="width: 200px;">
+                <p-calendar [formControl]="batch.get('expiryDate')" required [showIcon]="true" appendTo="body" ></p-calendar>
+                <small class="p-error" *ngIf="batch.get('expiryDate')?.hasError('required') && batch.get('expiryDate')?.touched">
+                  Expiry Date is required
+                </small>
+              </div>
+            </td>
+            <td>
+              <p-inputNumber [formControl]="batch.get('quantity')" required></p-inputNumber>
+              <small class="p-error" *ngIf="batch.get('quantity')?.hasError('required') && batch.get('quantity')?.touched">
+                Quantity is required
+              </small>
+            </td>
+            <td>
+              <p-inputNumber [formControl]="batch.get('mrp')" required
+              [maxFractionDigits]="3"
+              ></p-inputNumber>
+              <small class="p-error" *ngIf="batch.get('mrp')?.hasError('required') && batch.get('mrp')?.touched">
+                MRP is required
+              </small>
+            </td>
+            <td>
+              <p-inputNumber [formControl]="batch.get('purchasePrice')" required  [maxFractionDigits]="3"></p-inputNumber>
+              <small class="p-error" *ngIf="batch.get('purchasePrice')?.hasError('required') && batch.get('purchasePrice')?.touched">
+                Purchase Price is required
+              </small>
+            </td>
+            <td>
+              <p-inputNumber [formControl]="batch.get('marginPrice')" required  [maxFractionDigits]="3"></p-inputNumber>
+              <small class="p-error" *ngIf="batch.get('marginPrice')?.hasError('required') && batch.get('marginPrice')?.touched">
+                Margin Price is required
+              </small>
+            </td>
+            <td>
+              <button pButton pRipple icon="pi pi-trash" class="p-button-text p-button-danger" (click)="removeBatch(i)"></button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </form>
+</div>
+
+<p-toast></p-toast>
+<p-confirmDialog 
+  header="Confirm Deletion" 
+  icon="pi pi-exclamation-triangle"
+  acceptLabel="Yes" 
+  rejectLabel="No"
+></p-confirmDialog>

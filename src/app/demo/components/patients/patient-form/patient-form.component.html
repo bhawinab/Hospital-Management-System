@@ -1,0 +1,273 @@
+<div class="card">
+  <div class="flex justify-content-between mb-2">
+    <div>
+      <button pButton pRipple label="Back to List" icon="pi pi-arrow-left" class="p-button-secondary"
+        [routerLink]="['/patients']"></button>
+    </div>
+    <div>
+      <button *ngIf="editMode" pButton pRipple label="Delete" icon="pi pi-trash"
+        class="p-button-danger mr-2" (click)="onDelete()"></button>
+      <button pButton pRipple type="submit" label="Schedule" icon="pi pi-check" class="p-button-success"
+        (click)="onSubmit()"></button>
+    </div>
+  </div>
+
+  <p-tabView>
+    <p-tabPanel header="Patient Details">
+      <form [formGroup]="patientForm" (ngSubmit)="onSubmit()">
+        <div class="grid p-fluid">
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="firstName">First Name</label>
+              <input pInputText id="firstName" type="text" formControlName="firstName" required />
+              <small class="p-error" *ngIf="patientForm.get('firstName')?.hasError('required') && patientForm.get('firstName')?.touched">First name
+                is required</small>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="lastName">Last Name</label>
+              <input pInputText id="lastName" type="text" formControlName="lastName" required />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="phoneNumber">Phone Number</label>
+              <input pInputText id="phoneNumber" type="tel" formControlName="phoneNumber" required />
+              <small class="p-error" *ngIf="patientForm.get('phoneNumber')?.hasError('required') && patientForm.get('phoneNumber')?.touched">Phone
+                number is required</small>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="dateOfBirth">Date of Birth (DD/MM/YYYY)</label>
+              <p-calendar id="dateOfBirth" formControlName="dateOfBirth"  [showIcon]="true" dateFormat="dd/mm/yy"
+                [showButtonBar]="true" ></p-calendar>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="age">Age</label>
+              <input pInputText id="age" type="number" formControlName="age"  />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="gender">Gender</label>
+              <p-dropdown id="gender" formControlName="gender" [options]="genders" optionLabel="label"
+                optionValue="value" placeholder="Select Gender" required></p-dropdown>
+              <small class="p-error" *ngIf="patientForm.get('gender')?.hasError('required') && patientForm.get('gender')?.touched">Gender is
+                required</small>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="bloodGroup">Blood Group</label>
+              <input pInputText id="bloodGroup" type="text" formControlName="bloodGroup" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="email">Email</label>
+              <input pInputText id="email" type="email" formControlName="email" />
+              <small class="p-error" *ngIf="patientForm.get('email')?.hasError('email') && patientForm.get('email')?.touched">Please enter a valid
+                email address</small>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="field">
+              <label for="address">Address</label>
+              <input pInputText id="address" type="text" formControlName="address" />
+            </div>
+          </div>
+          <div class="col-12 md:col-4">
+            <div class="field">
+              <label for="city">City</label>
+              <input pInputText id="city" type="text" formControlName="city" />
+            </div>
+          </div>
+          <div class="col-12 md:col-4">
+            <div class="field">
+              <label for="state">State</label>
+              <input pInputText id="state" type="text" formControlName="state" />
+            </div>
+          </div>
+          <div class="col-12 md:col-4">
+            <div class="field">
+              <label for="zipCode">Zip Code</label>
+              <input pInputText id="zipCode" type="text" formControlName="zipCode" />
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="field">
+              <label for="identificationMark">Identification Mark (Optional)</label>
+              <textarea pInputTextarea id="identificationMark" formControlName="identificationMark" rows="3"
+                [autoResize]="true"></textarea>
+            </div>
+          </div>
+        </div>
+      </form>
+    </p-tabPanel>
+    <p-tabPanel header="Appointment">
+      <form [formGroup]="appointmentForm" (ngSubmit)="onSubmit()">
+        <div class="grid p-fluid">
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="physicianId">Physician</label>
+              <p-dropdown id="physicianId" formControlName="physicianId" [options]="physicians" optionLabel="name"
+                optionValue="id" placeholder="Select Physician" required>
+                <ng-template pTemplate="value" let-physician>
+                  {{ physician.name }} - {{ physician.qualifications }}
+                </ng-template>
+                <ng-template pTemplate="empty" let-empty>
+                  <span class="p-dropdown-empty" style="display: block; line-height: 1; font-size: 0.8rem">
+                    No physician selected
+                  </span>
+                </ng-template>
+              </p-dropdown>
+              <small class="p-error" *ngIf="appointmentForm.get('physicianId')?.hasError('required') && appointmentForm.get('physicianId')?.touched">Physician
+                is required</small>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="appointmentDate">Appointment Date</label>
+              <p-calendar id="appointmentDate" formControlName="appointmentDate" [showIcon]="true" dateFormat="yy-mm-dd"
+                [readonlyInput]="true" [showButtonBar]="true" required></p-calendar>
+              <small class="p-error" *ngIf="appointmentForm.get('appointmentDate')?.hasError('required') && appointmentForm.get('appointmentDate')?.touched">Date
+                of Birth is required</small>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="type">Type</label>
+              <p-dropdown id="type" formControlName="type" [options]="appointmentTypes" optionLabel="label"
+                optionValue="value" placeholder="Select Type" required></p-dropdown>
+              <small class="p-error" *ngIf="appointmentForm.get('type')?.hasError('required') && appointmentForm.get('type')?.touched">Type is
+                required</small>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="status">Status</label>
+              <p-dropdown id="status" formControlName="status" [options]="appointmentStatuses" optionLabel="label"
+                optionValue="value" placeholder="Select Status" required></p-dropdown>
+              <small class="p-error" *ngIf="appointmentForm.get('status')?.hasError('required') && appointmentForm.get('status')?.touched">Status is
+                required</small>
+            </div>
+          </div>
+        </div>
+      </form>
+    </p-tabPanel>
+    <p-tabPanel header="Additional Information">
+      <form [formGroup]="appointmentForm" (ngSubmit)="onSubmit()">
+        <div class="grid p-fluid">
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="weight">Weight (kg)</label>
+              <p-inputNumber id="weight" formControlName="weight" [showButtons]="true"></p-inputNumber>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="mlc">MLC No.</label>
+              <input pInputText id="mlc" type="text" formControlName="mlc" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="broughtBy">Brought By</label>
+              <input pInputText id="broughtBy" type="text" formControlName="broughtBy" />
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="field">
+              <label for="initialResponse">Initial Response</label>
+              <p-dropdown id="initialResponse" formControlName="initialResponse" [options]="[
+                { label: 'Alert', value: 'Alert' },
+                { label: 'Responding to Verbal Stimuli', value: 'Responding to Verbal Stimuli' },
+                { label: 'Responds to Pain', value: 'Responds to Pain' },
+                { label: 'Unresponsive', value: 'Unresponsive' }
+              ]" optionLabel="label" optionValue="value" placeholder="Select Response"></p-dropdown>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="triage">Triage</label>
+              <p-dropdown id="triage" formControlName="triage" [options]="[
+                { label: '1', value: 1 },
+                { label: '2', value: 2 },
+                { label: '3', value: 3 }
+              ]" optionLabel="label" optionValue="value" placeholder="Select Triage"></p-dropdown>
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="gcs">GCS</label>
+              <input pInputText id="gcs" type="text" formControlName="gcs" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="bp">BP</label>
+              <input pInputText id="bp" type="text" formControlName="bp" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="heartRate">Heart Rate (HR)</label>
+              <input pInputText id="heartRate" type="text" formControlName="heartRate" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="sp02">SP02</label>
+              <input pInputText id="sp02" type="text" formControlName="sp02" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="respiratoryRate">Respiratory Rate (RR)</label>
+              <input pInputText id="respiratoryRate" type="text" formControlName="respiratoryRate" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="temperature">Temperature (Temp)</label>
+              <input pInputText id="temperature" type="text" formControlName="temperature" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="grbs">GRBS</label>
+              <input pInputText id="grbs" type="text" formControlName="grbs" />
+            </div>
+          </div>
+          <div class="col-12 md:col-6">
+            <div class="field">
+              <label for="allergy">Allergy</label>
+              <p-dropdown id="allergy" formControlName="allergy" [options]="[
+                { label: 'Food', value: 'Food' },
+                { label: 'Drug', value: 'Drug' },
+                { label: 'Blood', value: 'Blood' },
+                { label: 'Unknown', value: 'Unknown' }
+              ]" optionLabel="label" optionValue="value" placeholder="Select Allergy"></p-dropdown>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="field">
+              <label for="allergyDetails">Allergy Details</label>
+              <textarea pInputTextarea id="allergyDetails" formControlName="allergyDetails" rows="3"
+                [autoResize]="true"></textarea>
+            </div>
+          </div>
+        </div>
+      </form>
+    </p-tabPanel>
+
+</p-tabView>
+  
+</div>
+
+<p-toast></p-toast>
+<p-confirmDialog header="Confirmation" icon="pi pi-exclamation-triangle"></p-confirmDialog>

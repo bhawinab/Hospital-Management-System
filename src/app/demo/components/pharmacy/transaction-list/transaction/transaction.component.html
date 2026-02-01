@@ -1,0 +1,164 @@
+<div class="card">
+  <form [formGroup]="transactionForm" (ngSubmit)="saveTransaction()">
+    <div class="flex justify-content-between align-items-center mb-3">
+      <h2 class="m-0">New Transaction - {{getInvoiceNumberFromForm()}} 
+        <i class="pi pi-cog hover:text-700" style="font-size: 1.7rem;" (click)="openInvoiceConfigDialog()"></i>  
+      </h2>
+      <div>
+        Transaction Date: {{ transactionForm.get('invoiceDate')?.value | date:'dd/MM/yyyy' }}
+      </div>
+    </div>
+
+
+
+    <div class="p-fluid grid">
+      <div class="col-12 md:col-8">
+        <div class="p-fluid grid formgrid">
+          <div class="field col-12 md:col-4">
+            <label for="customerName">Customer Name</label>
+            <input id="customerName" type="text" pInputText formControlName="customerName" />
+          </div>
+          <div class="field col-12 md:col-4">
+            <label for="status">Appointment ID</label>
+            <p-autoComplete
+            formControlName="Appointment"
+            [suggestions]="filteredAppointments"
+            (completeMethod)="filterAppointments($event)"
+            (onSelect)="getMedicationforAppointment()"
+            optionLabel="id"  >
+            <ng-template let-appointment pTemplate="item">
+              <div class="p-clearfix">
+                  <div>{{appointment.id}} - {{ appointment.patient.firstName }} {{ appointment.patient.lastName }}  </div>
+              </div>
+            </ng-template>
+            </p-autoComplete>
+          </div> 
+        </div>
+        <div class="flex align-items-center mb-4">
+          <h3 class="flex-grow-1 m-0">Transaction Items</h3>
+          <div class="flex align-items-center mr-2">
+            <label class="mr-2 white-space-nowrap">Global Discount (%)</label>
+            <p-inputNumber formControlName="globalDiscount" 
+                          [min]="0" [max]="100" 
+                          mode="decimal" [showButtons]="true"
+                          styleClass="w-8rem">
+            </p-inputNumber>
+          </div>
+          <button pButton type="button" label="Add Item" icon="pi pi-plus" class="p-button-success w-10rem"
+            (click)="addTransactionItem()"></button>
+        </div>
+
+        <p-table [value]="transactionItems.controls" styleClass="p-datatable-gridlines" editMode="cell">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Batch</th>
+              <th>Exp Date</th>
+              <th>Unit Price</th>
+              <th>Discount (%)</th>
+              <th>Discount Amt</th>
+              <th>Amount</th>
+              <th>Final Amount</th>
+              <th>Action</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item let-ri="rowIndex">
+            <tr>
+              <td [pEditableColumn]="item.get('product')">
+                <p-cellEditor>
+                  <ng-template pTemplate="input">
+                    <p-autoComplete [formControl]="item.get('product')" [suggestions]="filteredProducts" 
+                      (completeMethod)="filterProducts($event)" field="name" [dropdown]="true"  appendTo="body"
+                      placeholder="Search for a product..." (onSelect)="onProductSelect(item, $event)">
+                    </p-autoComplete>
+                  </ng-template>
+                  <ng-template pTemplate="output">
+                    {{ getProductById(item.value.productId)?.name }}
+                  </ng-template>
+                </p-cellEditor>
+              </td>
+              <td [pEditableColumn]="item.get('quantity')">
+                <p-cellEditor>
+                  <ng-template pTemplate="input">
+                    <p-inputNumber [formControl]="item.get('quantity')" [min]="1" mode="decimal"
+                      (ngModelChange)="onQuantityChange(item)">
+                    </p-inputNumber>
+                  </ng-template>
+                  <ng-template pTemplate="output">
+                    {{ item.value.quantity }}
+                  </ng-template>
+                </p-cellEditor>
+              </td>
+              <td>
+                   {{ getProductById(item.value.productId)?.batches[0].batchNumber }}
+              </td>
+              <td>
+                {{ getProductById(item.value.productId)?.batches[0].expiryDate | date:'dd/MM/yyyy' }}
+              </td>
+              <td>
+                {{ item.value.unitPrice | currency:'INR' }}
+              </td>
+              <td [pEditableColumn]="item.get('discount')">
+                <p-cellEditor>
+                  <ng-template pTemplate="input">
+                    <p-inputNumber [formControl]="item.get('discount')"
+                                 [min]="0" [max]="100"
+                                 (ngModelChange)="onDiscountChange(item)">
+                    </p-inputNumber>
+                  </ng-template>
+                  <ng-template pTemplate="output">
+                    {{ item.value.discount }}%
+                  </ng-template>
+                </p-cellEditor>
+              </td>
+              
+              <td>{{ item.value.discountAmount | currency:'INR' }}</td>
+              
+              <td>{{ item.value.amount | currency:'INR' }}</td>
+              
+              <td>{{ item.value.finalAmount | currency:'INR' }}</td>
+              <td style="text-align:center">
+                <button  pButton pRipple type="button" icon="pi pi-trash" 
+                        class="p-button-rounded p-button-text p-button-danger" 
+                        (click)="deleteItem(ri)"> </button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+      </div>
+      <div class="col-12 md:col-4">
+        <h3>Summary</h3>
+        <div class="summary-box">
+          <div class="summary-item">
+            <label>Subtotal:</label>
+            <span>{{ transactionForm.get('subTotal')?.value | currency:'INR' }}</span>
+          </div>
+          <div class="summary-item">
+            <label>Total Discount:</label>
+            <span>{{ transactionForm.get('totalDiscount')?.value | currency:'INR' }}</span>
+          </div>
+          <div class="summary-item total">
+            <label>Final Total:</label>
+            <span>{{ transactionForm.get('totalAmount')?.value | currency:'INR' }}</span>
+          </div>
+        </div>
+        <div>
+          <p-selectButton 
+            [options]="paymentMethods" 
+            formControlName="paymentMethod" 
+            optionLabel="label" 
+            optionValue="value" />
+        </div>
+
+        <div class="p-fluid grid pt-3">
+          <div class="field col-12 flex">
+            <button pButton type="submit" [disabled]="transactionForm.invalid" label="Save Transaction" class="p-button-success mr-2"></button>
+            <button pButton type="button" [disabled]="transactionForm.invalid"  label="Save & Print Invoice" class="p-button-info" (click)="printInvoice()"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,37 @@
+<div header="Invoice Number Configuration" >
+    <div class="flex flex-column gap-3">
+        <div class="mb-2">
+            Your invoice numbers are set on auto-generate mode to save your time. <br> 
+            Are you sure about changing this setting?
+        </div>
+        <div  [formGroup]="invoiceConfigForm">
+            <div class="flex flex-column gap-3">
+                <div class="flex align-items-start">
+                    <p-radioButton inputId="autoGenerate" formControlName="transaction" value="auto"></p-radioButton>
+                    <div class="ml-2">
+                        <label for="autoGenerate" class="font-semibold">Continue auto-generating invoice numbers</label>
+                        <span class="pi pi-info-circle ml-2" pTooltip="The edited prefix and next number will be updated in the transaction number series associated with your invoice"></span>
+                    </div>
+                </div>
+                <div *ngIf="invoiceConfigForm.value.transaction == 'auto'" class="flex flex-row gap-3 pl-5">
+                    <div class="flex flex-column">
+                        <label for="prefix">Prefix</label>
+                        <input type="text" id="prefix" pInputText formControlName="prefix" />
+                    </div>
+                    <div class="flex flex-column">
+                        <label for="nextNumber">Next number</label>
+                        <p-inputNumber inputId="nextNumber" formControlName="nextNumber"></p-inputNumber>
+                    </div>
+                </div>
+                <div class="flex align-items-center">
+                    <p-radioButton inputId="manualEntry" formControlName="transaction" value="manual"></p-radioButton>
+                    <div class="ml-2"><label for="manualEntry" class="font-semibold">Enter invoice numbers manually</label></div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-row justify-content-end gap-2">
+            <button pButton type="button" label="Cancel" styleClass="p-button-text" severity="danger" (click)="cancel()"></button>
+            <button pButton type="submit" label="Save" (click)="save()"></button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+<div class="p-grid p-dir-col p-fluid card">
+  <h3>Sales Report</h3>
+
+  <!-- Date Filter -->
+  <div class="p-field p-col-12 p-md-4">
+    <label for="month">Select Month</label>
+    <p-dropdown 
+      [options]="months" 
+      [(ngModel)]="selectedMonth" 
+      placeholder="Select a month"
+      (onChange)="onMonthChange($event)">
+    </p-dropdown>
+  </div>
+
+  <!-- Profit and Loss Chart -->
+  <div class="p-col-12">
+    <p-chart type="bar" [data]="profitLossChartData"></p-chart>
+  </div>
+
+  <!-- Detailed Analysis of Inventory -->
+  <div class="p-col-12">
+    <h4>Detailed Inventory Analysis</h4>
+    <p-table [value]="inventoryData">
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Product Name</th>
+          <th>Sold Quantity</th>
+          <th>Sales</th>
+          <th>Expired Quantity</th>
+          <th>Loss</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-item>
+        <tr>
+          <td>{{ item.productName }}</td>
+          <td>{{ item.soldQuantity }}</td>
+          <td>{{ item.sales }}</td>
+          <td>{{ item.expiredQuantity }}</td>
+          <td>{{ item.loss }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
